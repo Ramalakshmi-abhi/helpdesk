@@ -1,0 +1,9 @@
+# Prevent direct script execution in uploads
+Options -ExecCGI
+RemoveHandler .php .php3 .php4 .php5 .phtml .shtml
+RemoveType application/x-httpd-php application/x-httpd-php-source
+
+# Allow image/doc access
+<FilesMatch "\.(jpg|jpeg|png|gif|pdf|doc|docx|txt|csv|zip)$">
+  Allow from all
+</FilesMatch>

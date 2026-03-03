@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Dashboard — GenDesk Support</title>
+    <meta name="description" content="GenDesk agent workspace - manage and resolve assigned tickets." />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>" />
+</head>
+
+<body data-page="agent">
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sidebar backdrop overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="Sidebar.close()"></div>
+
+    <div class="app-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-close-btn" onclick="Sidebar.close()" title="Close menu">✕</button>
+            <div class="sidebar-logo">
+                <div class="logo-icon">🎫</div>
+                <div>
+                    <div class="logo-text">GenDesk</div>
+                </div>
+                <span class="logo-version">Agent</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">My Workspace</div>
+                <div class="nav-item active" data-tab="my-tickets"><span class="nav-icon">📋</span><span
+                        class="nav-label">My Tickets</span><span class="nav-badge" id="open-badge">—</span></div>
+                <div class="nav-item" data-tab="all-tickets"><span class="nav-icon">🎫</span><span class="nav-label">All
+                        Queue</span></div>
+
+                <div class="sidebar-section-label">Tools</div>
+                <div class="nav-item" onclick="window.location.href='chat.html'"><span class="nav-icon">💬</span><span
+                        class="nav-label">Live Chat</span><span class="nav-badge" id="chat-queue-badge"
+                        style="background:var(--danger)">0</span></div>
+                <div class="nav-item" data-tab="products"><span class="nav-icon">📦</span><span
+                        class="nav-label">Product Database</span></div>
+                <div class="nav-item" onclick="window.open('help.html','_blank')"><span class="nav-icon">📚</span><span
+                        class="nav-label">Knowledge Base</span></div>
+            </nav>
+            <div class="sidebar-user" onclick="showAgentProfile()">
+                <div class="user-avatar" id="sidebar-user-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-user-name">Loading…</div>
+                    <div class="user-role" id="sidebar-user-role">agent</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="top-header">
+                <button class="hamburger-btn" id="hamburger-btn" onclick="Sidebar.toggle()" title="Menu"
+                    aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+                <div>
+                    <div class="header-title" id="page-title">My Tickets</div>
+                </div>
+                <div class="header-search"><span>🔍</span><input type="text" id="agent-search"
+                        placeholder="Search tickets…" /></div>
+                <div class="header-actions">
+                    <div style="position:relative"><button class="header-btn" id="notif-btn">🔔<span class="notif-dot"
+                                style="display:none"></span></button></div>
+                    <button class="header-btn" id="logout-btn" title="Logout">🚪</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Stats row -->
+                <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+                    <div class="stat-card">
+                        <div class="stat-icon red">🔴</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="ag-open">—</div>
+                            <div class="stat-label">Open</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon amber">⏳</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="ag-pending">—</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="ag-resolved">—</div>
+                            <div class="stat-label">Resolved Today</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='chat.html'" style="cursor:pointer">
+                        <div class="stat-icon blue">🎫</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="ag-total">—</div>
+                            <div class="stat-label">Total Assigned</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='chat.html'"
+                        style="cursor:pointer;grid-column:span 1">
+                        <div class="stat-icon" style="background:linear-gradient(135deg,#06B6D4,#4F46E5)">💬</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="ag-chats">—</div>
+                            <div class="stat-label">Live Chats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Tickets -->
+                <div id="tab-my-tickets" class="tab-pane">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📋 My Assigned Tickets</div>
+                        </div>
+                        <div style="padding:10px 16px;border-bottom:1px solid var(--gray-100)">
+                            <div class="filter-bar">
+                                <span class="filter-chip active" onclick="agFilter('',this)">All</span>
+                                <span class="filter-chip" onclick="agFilter('open',this)">🔴 Open</span>
+                                <span class="filter-chip" onclick="agFilter('pending',this)">🟡 Pending</span>
+                                <span class="filter-chip" onclick="agFilter('resolved',this)">🟢 Resolved</span>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket #</th>
+                                        <th>Subject</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Customer</th>
+                                        <th>Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ag-ticket-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="ag-pagination"></div>
+                    </div>
+                </div>
+
+                <!-- All Queue -->
+                <div id="tab-all-tickets" class="tab-pane" style="display:none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🎫 Support Queue</div>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket #</th>
+                                        <th>Subject</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Agent</th>
+                                        <th>Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="all-ticket-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product Database -->
+                <div id="tab-products" class="tab-pane" style="display:none">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📦 Product Database</div>
+                        </div>
+                        <div style="padding:10px 16px;border-bottom:1px solid var(--gray-100)">
+                            <div class="filter-bar">
+                                <input type="text" class="form-control" id="product-search"
+                                    placeholder="Search product, SKU or customer…" style="width:280px"
+                                    oninput="debounce(agLoadProducts,350)()" />
+                                <select class="form-control form-select" id="product-region-filter"
+                                    onchange="agLoadProducts()" style="width:180px">
+                                    <option value="">All Regions</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Product ID</th>
+                                        <th>Customer ID</th>
+                                        <th>Customer Name</th>
+                                        <th>Customer Phone</th>
+                                        <th>Region</th>
+                                        <th>Validity</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-tbody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="loading-state">
+                                                <div class="loading-spinner"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let agPage = 1, agStatus = '';
+
+        window.init_agent = async function () {
+            if (!['agent', 'admin'].includes(Auth.user.role)) { window.location.href = 'login.html'; return; }
+
+            document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                item.addEventListener('click', () => agSwitchTab(item.dataset.tab));
+            });
+
+            document.getElementById('agent-search')?.addEventListener('input', debounce(() => agLoadTickets(), 350));
+
+            await agLoadTickets();
+            await agLoadStats();
+        };
+
+        function agSwitchTab(tab) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tab).style.display = '';
+            document.querySelector(`[data-tab="${tab}"]`)?.classList.add('active');
+            const titles = { 'my-tickets': 'My Tickets', 'all-tickets': 'All Queue', 'products': 'Product Database' };
+            document.getElementById('page-title').textContent = titles[tab] || tab;
+            if (tab === 'all-tickets') agLoadAllQueue();
+            if (tab === 'products') agLoadProducts();
+        }
+
+        function agFilter(s, el) {
+            agStatus = s; agPage = 1;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            agLoadTickets();
+        }
+
+        async function agLoadStats() {
+            const res = await API.get('get-tickets.php?limit=200');
+            if (!res.success) return;
+            const tickets = res.data.tickets;
+            document.getElementById('ag-open').textContent = tickets.filter(t => t.status === 'open').length;
+            document.getElementById('ag-pending').textContent = tickets.filter(t => t.status === 'pending').length;
+            document.getElementById('ag-resolved').textContent = tickets.filter(t => t.status === 'resolved').length;
+            document.getElementById('ag-total').textContent = tickets.length;
+            document.getElementById('open-badge').textContent = tickets.filter(t => t.status === 'open').length;
+            // Load live chat counts
+            const cRes = await API.get('chat/sessions.php');
+            if (cRes.success) {
+                document.getElementById('ag-chats').textContent = cRes.data.count;
+            }
+            const qRes = await API.get('chat/sessions.php?queue=1');
+            if (qRes.success && qRes.data.count > 0) {
+                document.getElementById('chat-queue-badge').textContent = qRes.data.count;
+                document.getElementById('chat-queue-badge').style.display = '';
+            }
+        }
+
+        async function agLoadTickets() {
+            const tbody = document.getElementById('ag-ticket-tbody');
+            const search = document.getElementById('agent-search')?.value || '';
+            tbody.innerHTML = `<tr><td colspan="6"><div class="loading-state"><div class="loading-spinner"></div></div></td></tr>`;
+            const params = new URLSearchParams({ page: agPage, limit: 20 });
+            if (agStatus) params.append('status', agStatus);
+            if (search) params.append('search', search);
+            const res = await API.get('get-tickets.php?' + params);
+            if (!res.success) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>Failed to load.</p></div></td></tr>`; return; }
+            const { tickets, total, totalPages } = res.data;
+            if (!tickets.length) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🎉</div><h3>All clear!</h3><p>No tickets match your filter.</p></div></td></tr>`;
+            } else {
+                tbody.innerHTML = tickets.map(t => Tickets.renderTicketRow(t)).join('');
+            }
+            const pag = document.getElementById('ag-pagination');
+            if (pag) pag.innerHTML = `<span class="page-info">${total} tickets</span>`;
+        }
+
+        async function agLoadAllQueue() {
+            const tbody = document.getElementById('all-ticket-tbody');
+            tbody.innerHTML = `<tr><td colspan="6"><div class="loading-state"><div class="loading-spinner"></div></div></td></tr>`;
+            // Agents can only see all open/pending tickets from queue perspective via admin role
+            const res = await API.get('get-tickets.php?limit=50&status=open');
+            if (!res.success) return;
+            tbody.innerHTML = res.data.tickets.length
+                ? res.data.tickets.map(t => Tickets.renderTicketRow(t)).join('')
+                : `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🎉</div><h3>Queue empty!</h3></div></td></tr>`;
+        }
+
+        async function agLoadProducts() {
+            const tbody = document.getElementById('products-tbody');
+            const search = document.getElementById('product-search').value;
+            const region = document.getElementById('product-region-filter').value;
+
+            tbody.innerHTML = '<tr><td colspan="5"><div class="loading-state"><div class="loading-spinner"></div></div></td></tr>';
+
+            const res = await API.get(`get_products.php?search=${encodeURIComponent(search)}&region=${encodeURIComponent(region)}`);
+            if (!res.success) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><p>${escapeHtml(res.error || 'Failed to load products.')}</p></div></td></tr>`;
+                return;
+            }
+
+            // Update region filter
+            const regFilter = document.getElementById('product-region-filter');
+            const currentReg = regFilter.value;
+            regFilter.innerHTML = '<option value="">All Regions</option>' +
+                res.data.regions.map(r => `<option value="${escapeHtml(r)}" ${r === currentReg ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+
+            if (res.data.products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📦</div><h3>No products found</h3></div></td></tr>';
+            } else {
+                tbody.innerHTML = res.data.products.map(p => `
+                    <tr>
+                        <td>
+                            <div style="font-weight:600">${escapeHtml(p.product_name)}</div>
+                        </td>
+                        <td class="text-sm font-mono">${escapeHtml(p.product_id_code || '—')}</td>
+                        <td class="text-sm font-mono">${escapeHtml(p.customer_id || '—')}</td>
+                        <td>${escapeHtml(p.customer_name || '—')}</td>
+                        <td class="text-sm">${escapeHtml(p.customer_phone || '—')}</td>
+                        <td><span class="badge badge-medium">${escapeHtml(p.region || '—')}</span></td>
+                        <td>
+                            <div class="text-xs">From: ${p.valid_from || '—'}</div>
+                            <div class="text-xs">To: ${p.valid_to || '—'}</div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function showAgentProfile() {
+            Modal.open(`
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">👤 My Profile</div><button class="modal-close" onclick="Modal.close()">✕</button></div>
+      <div class="modal-body">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--primary);color:#fff;font-size:1.5rem;font-weight:700;display:grid;place-items:center;margin:0 auto 12px">${'' + (Auth.user ? Auth.initials(Auth.user.name) : 'A')}</div>
+          <div id="prof-name" style="font-size:1.1rem;font-weight:700">${Auth.user ? escapeHtml(Auth.user.name) : ''}</div>
+          <div style="color:var(--gray-500)">${Auth.user ? escapeHtml(Auth.user.email) : ''}</div>
+          <span class="badge badge-agent" style="margin-top:8px">Agent</span>
+        </div>
+        <button class="btn btn-danger w-full" onclick="Auth.logout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  `);
+        }
+        // Init responsive sidebar
+        Sidebar.init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Support — GenDesk</title>
+    <meta name="description" content="View and manage your support tickets with GenDesk." />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>" />
+</head>
+
+<body data-page="customer">
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sidebar overlay (mobile backdrop) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="app-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <!-- Mobile close button -->
+            <button class="sidebar-close-btn" id="sidebar-close-btn" onclick="closeSidebar()"
+                title="Close menu">✕</button>
+            <div class="sidebar-logo">
+                <div class="logo-icon">🎫</div>
+                <div>
+                    <div class="logo-text">GenDesk</div>
+                </div>
+                <span class="logo-version">Support</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">My Account</div>
+                <div class="nav-item active" data-tab="my-tickets"><span class="nav-icon">🎫</span><span
+                        class="nav-label">My Tickets</span><span class="nav-badge" id="open-badge">—</span></div>
+                <div class="nav-item" data-tab="new-ticket"><span class="nav-icon">➕</span><span class="nav-label">New
+                        Ticket</span></div>
+
+                <div class="sidebar-section-label">Support</div>
+                <div class="nav-item" data-tab="live-chat" id="nav-live-chat"><span class="nav-icon">💬</span><span
+                        class="nav-label">Live Chat</span><span class="nav-badge" id="chat-notif-badge"
+                        style="display:none;background:var(--danger)">!</span></div>
+                <div class="nav-item" onclick="window.open('help.html','_blank')"><span class="nav-icon">📚</span><span
+                        class="nav-label">Help Center</span></div>
+            </nav>
+            <div class="sidebar-user" onclick="showCustProfile()">
+                <div class="user-avatar" id="sidebar-user-avatar">U</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-user-name">Loading…</div>
+                    <div class="user-role" id="sidebar-user-role">customer</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="top-header">
+                <button class="hamburger-btn" id="hamburger-btn" onclick="Sidebar.toggle()" title="Menu"
+                    aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+                <div>
+                    <div class="header-title" id="page-title">My Tickets</div>
+                </div>
+                <div class="header-search"><span>🔍</span><input type="text" id="cust-search"
+                        placeholder="Search your tickets…" /></div>
+                <div class="header-actions">
+                    <div style="position:relative"><button class="header-btn" id="notif-btn">🔔<span class="notif-dot"
+                                style="display:none"></span></button></div>
+                    <button class="header-btn" id="logout-btn" title="Logout">🚪</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Welcome banner -->
+                <div id="welcome-banner"
+                    style="background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:20px;color:#fff;display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                        <div style="font-size:1.25rem;font-weight:700;margin-bottom:4px">👋 Welcome back, <span
+                                id="welcome-name">there</span>!</div>
+                        <div style="opacity:.8;font-size:.875rem">Submit and track your support tickets below.</div>
+                    </div>
+                    <button class="btn"
+                        style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)"
+                        onclick="custSwitchTab('new-ticket')">➕ New Ticket</button>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">🎫</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="c-total">—</div>
+                            <div class="stat-label">Total Tickets</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">🔴</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="c-open">—</div>
+                            <div class="stat-label">Open</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon amber">⏳</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="c-pending">—</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="c-resolved">—</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Tickets -->
+                <div id="tab-my-tickets" class="tab-pane">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">My Tickets</div>
+                            <button class="btn btn-primary btn-sm" onclick="custSwitchTab('new-ticket')">➕ Submit
+                                Ticket</button>
+                        </div>
+                        <div style="padding:10px 16px;border-bottom:1px solid var(--gray-100)">
+                            <div class="filter-bar">
+                                <span class="filter-chip active" onclick="custFilter('',this)">All</span>
+                                <span class="filter-chip" onclick="custFilter('open',this)">Open</span>
+                                <span class="filter-chip" onclick="custFilter('pending',this)">Pending</span>
+                                <span class="filter-chip" onclick="custFilter('resolved',this)">Resolved</span>
+                                <span class="filter-chip" onclick="custFilter('closed',this)">Closed</span>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket #</th>
+                                        <th>Subject</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Agent</th>
+                                        <th>Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cust-ticket-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Ticket -->
+                <div id="tab-new-ticket" class="tab-pane" style="display:none">
+                    <div class="card" style="max-width:680px">
+                        <div class="card-header">
+                            <div class="card-title">➕ Submit a Support Request</div>
+                        </div>
+                        <div class="card-body">
+                            <div
+                                style="background:var(--primary-bg);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:.825rem;color:var(--primary);display:flex;gap:8px">
+                                <span>💡</span>
+                                <span>Check our <a href="help.html" target="_blank"
+                                        style="color:var(--primary);font-weight:600;text-decoration:underline">Help
+                                        Center</a> first — your answer might already be there!</span>
+                            </div>
+                            <form id="cust-ticket-form">
+                                <div class="form-group">
+                                    <label class="form-label">Subject <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="c-subject"
+                                        placeholder="Brief description of your issue" required />
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                                    <div class="form-group">
+                                        <label class="form-label">Priority</label>
+                                        <select class="form-control form-select" id="c-priority">
+                                            <option value="low">🔵 Low</option>
+                                            <option value="medium" selected>🟡 Medium</option>
+                                            <option value="high">🟠 High</option>
+                                            <option value="urgent">🔴 Urgent</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-control form-select" id="c-category">
+                                            <option>General</option>
+                                            <option>Technical</option>
+                                            <option>Billing</option>
+                                            <option>Account</option>
+                                            <option>Feature Request</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description <span class="required">*</span></label>
+                                    <textarea class="form-control" id="c-description" rows="5"
+                                        placeholder="Please describe your issue in detail. Include any error messages, steps to reproduce, etc."
+                                        required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Attachments (optional)</label>
+                                    <input type="file" class="form-control" id="c-attachment" multiple
+                                        accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.txt" />
+                                    <div class="form-hint">Supported: JPG, PNG, PDF, DOC. Max 10MB each.</div>
+                                </div>
+                                <div style="display:flex;gap:12px;justify-content:flex-end">
+                                    <button type="button" class="btn btn-secondary"
+                                        onclick="custSwitchTab('my-tickets')">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">🚀 Submit Ticket</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Live Chat -->
+                <div id="tab-live-chat" class="tab-pane" style="display:none">
+                    <style>
+                        /* ─── Chat Wrapper ─────────────────────────── */
+                        .cust-chat-wrap {
+                            display: flex;
+                            flex-direction: column;
+                            height: calc(100vh - 148px);
+                            min-height: 480px;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            border-radius: var(--radius-lg);
+                            box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+                            overflow: hidden;
+                        }
+
+                        /* ─── Top Bar ──────────────────────────────── */
+                        .cc-topbar {
+                            background: #fff;
+                            padding: 14px 20px;
+                            border-bottom: 1px solid var(--gray-200);
+                            display: flex;
+                            align-items: center;
+                            gap: 14px;
+                            flex-shrink: 0;
+                        }
+
+                        .cc-av {
+                            width: 44px;
+                            height: 44px;
+                            border-radius: 50%;
+                            display: grid;
+                            place-items: center;
+                            font-weight: 700;
+                            font-size: .95rem;
+                            color: #fff;
+                            flex-shrink: 0;
+                        }
+
+                        .cc-status-badge {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 5px;
+                            font-size: .75rem;
+                            font-weight: 600;
+                        }
+
+                        .cc-dot {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 50%;
+                            background: var(--success);
+                            animation: ccPulse 2s infinite;
+                        }
+
+                        @keyframes ccPulse {
+
+                            0%,
+                            100% {
+                                opacity: 1
+                            }
+
+                            50% {
+                                opacity: .35
+                            }
+                        }
+
+                        /* ─── Message Thread ───────────────────────── */
+                        .cc-msgs {
+                            flex: 1;
+                            overflow-y: auto;
+                            padding: 24px 20px;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 16px;
+                            background: #F3F4F8;
+                        }
+
+                        .cc-msgs::-webkit-scrollbar {
+                            width: 4px;
+                        }
+
+                        .cc-msgs::-webkit-scrollbar-thumb {
+                            background: var(--gray-300);
+                            border-radius: 4px;
+                        }
+
+                        /* ─── Message Row ──────────────────────────── */
+                        /* Customer = LEFT,  Agent = RIGHT */
+                        .cc-row {
+                            display: flex;
+                            gap: 10px;
+                            align-items: flex-end;
+                            max-width: 80%;
+                        }
+
+                        .cc-row.customer {
+                            align-self: flex-start;
+                            flex-direction: row;
+                        }
+
+                        .cc-row.agent {
+                            align-self: flex-end;
+                            flex-direction: row-reverse;
+                        }
+
+                        /* ─── Small Avatars ───────────────────────── */
+                        .cc-mini-av {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 50%;
+                            font-size: .7rem;
+                            font-weight: 700;
+                            display: grid;
+                            place-items: center;
+                            color: #fff;
+                            flex-shrink: 0;
+                        }
+
+                        /* ─── Bubble ───────────────────────────────── */
+                        .cc-bubble {
+                            padding: 11px 15px;
+                            border-radius: 18px;
+                            font-size: .875rem;
+                            line-height: 1.6;
+                            word-break: break-word;
+                            position: relative;
+                        }
+
+                        /* Customer bubble — teal/blue gradient, left tail */
+                        .cc-row.customer .cc-bubble {
+                            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+                            color: #fff;
+                            border-bottom-left-radius: 4px;
+                        }
+
+                        /* Agent bubble — white card, right tail */
+                        .cc-row.agent .cc-bubble {
+                            background: #fff;
+                            color: var(--gray-800);
+                            border: 1px solid var(--gray-200);
+                            border-bottom-right-radius: 4px;
+                            box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+                        }
+
+                        /* ─── Timestamp ────────────────────────────── */
+                        .cc-time {
+                            font-size: .65rem;
+                            margin-top: 4px;
+                            padding: 0 4px;
+                            color: var(--gray-400);
+                        }
+
+                        .cc-row.customer .cc-time {
+                            text-align: left;
+                        }
+
+                        .cc-row.agent .cc-time {
+                            text-align: right;
+                        }
+
+                        /* ─── System pill ──────────────────────────── */
+                        .cc-sys {
+                            align-self: center;
+                            background: rgba(0, 0, 0, .06);
+                            color: var(--gray-500);
+                            border-radius: 99px;
+                            font-size: .72rem;
+                            padding: 4px 14px;
+                            text-align: center;
+                        }
+
+                        /* ─── Typing indicator ─────────────────────── */
+                        .cc-typing-row {
+                            display: flex;
+                            gap: 10px;
+                            align-items: flex-end;
+                            align-self: flex-end;
+                        }
+
+                        .cc-typing-bubble {
+                            background: #fff;
+                            border: 1px solid var(--gray-200);
+                            border-radius: 18px;
+                            border-bottom-right-radius: 4px;
+                            padding: 10px 16px;
+                            display: flex;
+                            gap: 4px;
+                            align-items: center;
+                        }
+
+                        .cc-dot-typing {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 50%;
+                            background: var(--gray-400);
+                            animation: ccDot .9s infinite;
+                        }
+
+                        .cc-dot-typing:nth-child(2) {
+                            animation-delay: .15s;
+                        }
+
+                        .cc-dot-typing:nth-child(3) {
+                            animation-delay: .30s;
+                        }
+
+                        @keyframes ccDot {
+
+                            0%,
+                            80%,
+                            100% {
+                                transform: scale(.5);
+                                opacity: .4
+                            }
+
+                            40% {
+                                transform: scale(1);
+                                opacity: 1
+                            }
+                        }
+
+                        /* ─── Input Area ───────────────────────────── */
+                        .cc-input-area {
+                            background: #fff;
+                            padding: 12px 16px;
+                            border-top: 1px solid var(--gray-200);
+                            flex-shrink: 0;
+                        }
+
+                        .cc-emoji-bar {
+                            display: flex;
+                            gap: 6px;
+                            padding-bottom: 8px;
+                            flex-wrap: wrap;
+                        }
+
+                        .cc-emoji-btn {
+                            background: none;
+                            border: none;
+                            font-size: 1.1rem;
+                            cursor: pointer;
+                            padding: 2px 4px;
+                            border-radius: 4px;
+                            transition: transform .1s;
+                        }
+
+                        .cc-emoji-btn:hover {
+                            transform: scale(1.3);
+                        }
+
+                        .cc-send-row {
+                            display: flex;
+                            gap: 8px;
+                            align-items: flex-end;
+                        }
+
+                        .cc-textarea {
+                            flex: 1;
+                            min-height: 40px;
+                            max-height: 120px;
+                            resize: none;
+                            padding: 10px 14px;
+                            border: 1.5px solid var(--gray-200);
+                            border-radius: 20px;
+                            font-family: inherit;
+                            font-size: .875rem;
+                            outline: none;
+                            transition: border-color .15s;
+                            background: #F8F9FA;
+                        }
+
+                        .cc-textarea:focus {
+                            border-color: var(--primary);
+                            background: #fff;
+                        }
+
+                        .cc-send-btn {
+                            width: 42px;
+                            height: 42px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+                            border: none;
+                            color: #fff;
+                            font-size: 1.05rem;
+                            cursor: pointer;
+                            display: grid;
+                            place-items: center;
+                            transition: transform .15s, box-shadow .15s;
+                            flex-shrink: 0;
+                            box-shadow: 0 2px 8px rgba(79, 70, 229, .35);
+                        }
+
+                        .cc-send-btn:hover {
+                            transform: scale(1.1);
+                            box-shadow: 0 4px 14px rgba(79, 70, 229, .45);
+                        }
+
+                        .cc-send-btn:disabled {
+                            opacity: .4;
+                            cursor: not-allowed;
+                            transform: none;
+                            box-shadow: none;
+                        }
+
+                        /* ─── Start / End screens ──────────────────── */
+                        .cc-screen {
+                            flex: 1;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            background: #F3F4F8;
+                            gap: 16px;
+                            padding: 40px;
+                        }
+                    </style>
+
+                    <div class="cust-chat-wrap" style="background:#fff">
+
+                        <!-- ── Top Bar ───────────────────────────────── -->
+                        <div class="cc-topbar">
+                            <div class="cc-av" id="cc-agent-av"
+                                style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">S</div>
+                            <div style="flex:1">
+                                <div style="font-weight:700;font-size:.95rem" id="cc-agent-name">Support Team</div>
+                                <div class="cc-status-badge" id="cc-status-line">
+                                    <span class="cc-dot" style="background:var(--gray-400)"></span>
+                                    <span id="cc-status-text">Checking availability…</span>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <a href="tel:+15550123456" class="btn btn-outline btn-sm" id="cc-call-btn"
+                                    style="display:none;border-color:#e5e7eb;color:var(--gray-600)"
+                                    title="Call Support">📞</a>
+                                <button class="btn btn-danger btn-sm" id="cc-end-btn" style="display:none"
+                                    onclick="custEndChat()">✕ End Chat</button>
+                            </div>
+                        </div>
+
+                        <!-- ── Start Screen ──────────────────────────── -->
+                        <div id="cc-start-screen" class="cc-screen">
+                            <div
+                                style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#4F46E5,#7C3AED);display:grid;place-items:center;font-size:2rem">
+                                💬</div>
+                            <h3 style="margin:0;color:var(--gray-700)">Chat with Support</h3>
+                            <p style="margin:0;color:var(--gray-500);text-align:center;max-width:300px">Get instant help
+                                from our support team. We typically respond within a minute.</p>
+                            <div class="form-group" style="width:100%;max-width:340px;margin:0">
+                                <label class="form-label">What's your issue about?</label>
+                                <input type="text" class="form-control" id="cc-subject"
+                                    placeholder="e.g. Billing issue, login problem…" />
+                            </div>
+                            <button class="btn btn-primary" id="cc-start-btn" style="padding:10px 28px;font-size:.95rem"
+                                onclick="custStartChat()">
+                                💬 Start Live Chat
+                            </button>
+                            <div id="cc-avail-msg" style="font-size:.8rem;color:var(--gray-400)">Checking agent
+                                availability…</div>
+                        </div>
+
+                        <!-- ── Active Chat Area ──────────────────────── -->
+                        <div id="cc-chat-area" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+                            <!-- Messages -->
+                            <div class="cc-msgs" id="cc-msgs"></div>
+
+                            <!-- Input -->
+                            <div class="cc-input-area">
+                                <div class="cc-emoji-bar">
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('👍')">👍</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('😊')">😊</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('🙏')">🙏</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('👋')">👋</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('✅')">✅</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('❓')">❓</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('🚨')">🚨</button>
+                                    <button class="cc-emoji-btn" onclick="ccAddEmoji('💡')">💡</button>
+                                </div>
+                                <div class="cc-send-row">
+                                    <textarea class="cc-textarea" id="cc-input" placeholder="Type a message…"
+                                        rows="1"></textarea>
+                                    <button class="cc-send-btn" id="cc-send-btn" title="Send">&#10148;</button>
+                                </div>
+                                <div style="font-size:.68rem;color:var(--gray-400);margin-top:6px;text-align:center">
+                                    <kbd>Enter</kbd> to send &nbsp;&middot;&nbsp; <kbd>Shift+Enter</kbd> for new line
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Ended / Rating Screen ─────────────────── -->
+                        <div id="cc-ended-screen" class="cc-screen" style="display:none">
+                            <div style="font-size:3.5rem">⭐</div>
+                            <h3 style="margin:0">Chat Ended</h3>
+                            <p style="color:var(--gray-500);text-align:center;margin:0">Rate your experience with our
+                                support agent.</p>
+                            <div style="display:flex;gap:12px;font-size:2.2rem" id="cc-stars">
+                                <span style="cursor:pointer;transition:transform .1s"
+                                    onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                                    onclick="ccRate(1)">⭐</span>
+                                <span style="cursor:pointer;transition:transform .1s"
+                                    onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                                    onclick="ccRate(2)">⭐</span>
+                                <span style="cursor:pointer;transition:transform .1s"
+                                    onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                                    onclick="ccRate(3)">⭐</span>
+                                <span style="cursor:pointer;transition:transform .1s"
+                                    onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                                    onclick="ccRate(4)">⭐</span>
+                                <span style="cursor:pointer;transition:transform .1s"
+                                    onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                                    onclick="ccRate(5)">⭐</span>
+                            </div>
+                            <button class="btn btn-primary" onclick="custRestartChat()">💬 Start New Chat</button>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/widget.js"></script>
+    <script>
+        let custStatus = '';
+
+        window.init_customer = async function () {
+            if (Auth.user.role !== 'customer') { window.location.href = 'login.html'; return; }
+
+            document.getElementById('welcome-name').textContent = Auth.user.name.split(' ')[0];
+
+            document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                item.addEventListener('click', () => custSwitchTab(item.dataset.tab));
+            });
+
+            document.getElementById('cust-search')?.addEventListener('input', debounce(() => custLoadTickets(), 350));
+
+            await custLoadTickets();
+
+            // New ticket form
+            document.getElementById('cust-ticket-form')?.addEventListener('submit', async e => {
+                e.preventDefault();
+                const btn = e.target.querySelector('[type=submit]');
+                btn.disabled = true; btn.textContent = 'Submitting…';
+
+                const res = await API.post('create-ticket.php', {
+                    subject: document.getElementById('c-subject').value,
+                    description: document.getElementById('c-description').value,
+                    priority: document.getElementById('c-priority').value,
+                    category: document.getElementById('c-category').value,
+                });
+
+                if (res.success) {
+                    // Handle file uploads
+                    const files = document.getElementById('c-attachment')?.files;
+                    if (files && files.length > 0) {
+                        for (const file of files) {
+                            const fd = new FormData();
+                            fd.append('ticket_id', res.data.ticket_id);
+                            fd.append('file', file);
+                            await API.upload('upload-file.php', fd);
+                        }
+                    }
+                    Toast.success('Ticket ' + res.data.ticket_number + ' submitted!');
+                    e.target.reset();
+                    custSwitchTab('my-tickets');
+                } else {
+                    Toast.error(res.error || 'Submission failed');
+                }
+                btn.disabled = false; btn.textContent = '🚀 Submit Ticket';
+            });
+        };
+
+        function custSwitchTab(tab) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tab).style.display = '';
+            document.querySelector(`[data-tab="${tab}"]`)?.classList.add('active');
+            const titles = { 'my-tickets': 'My Tickets', 'new-ticket': 'Submit Ticket', 'live-chat': 'Live Chat' };
+            document.getElementById('page-title').textContent = titles[tab] || tab;
+            if (tab === 'my-tickets') custLoadTickets();
+            if (tab === 'live-chat') custInitChat();
+        }
+
+        function custFilter(s, el) {
+            custStatus = s;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            custLoadTickets();
+        }
+
+        async function custLoadTickets() {
+            const tbody = document.getElementById('cust-ticket-tbody');
+            const search = document.getElementById('cust-search')?.value || '';
+            tbody.innerHTML = `<tr><td colspan="6"><div class="loading-state"><div class="loading-spinner"></div></div></td></tr>`;
+            const params = new URLSearchParams({ limit: 50 });
+            if (custStatus) params.append('status', custStatus);
+            if (search) params.append('search', search);
+            const res = await API.get('get-tickets.php?' + params);
+            if (!res.success) return;
+            const { tickets } = res.data;
+
+            // Update stats
+            document.getElementById('c-total').textContent = tickets.length;
+            document.getElementById('c-open').textContent = tickets.filter(t => t.status === 'open').length;
+            document.getElementById('c-pending').textContent = tickets.filter(t => t.status === 'pending').length;
+            document.getElementById('c-resolved').textContent = tickets.filter(t => t.status === 'resolved').length;
+            document.getElementById('open-badge').textContent = tickets.filter(t => t.status === 'open').length;
+
+            if (!tickets.length) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🎫</div><h3>No tickets yet</h3><p>Submit a ticket to get started!</p><button class="btn btn-primary" onclick="custSwitchTab('new-ticket')">➕ Submit Ticket</button></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = tickets.map(t => Tickets.renderTicketRow(t)).join('');
+        }
+
+        // ─── Live Chat ────────────────────────────────────────────
+        let ccChatId = null, ccLastId = 0, ccPoll = null, ccTyping = false, ccTypTimeout = null;
+        let ccInputWired = false;
+
+        // ── Helpers ─────────────────────────────────────────────
+        function ccSetStatus(text, color) {
+            const dot = document.querySelector('#cc-status-line .cc-dot');
+            const txt = document.getElementById('cc-status-text');
+            if (dot) dot.style.background = color || 'var(--success)';
+            if (txt) txt.textContent = text;
+        }
+
+        function ccShowTyping() {
+            if (document.getElementById('cc-typing-indicator')) return;
+            const thread = document.getElementById('cc-msgs');
+            const agentAv = document.getElementById('cc-agent-av');
+            const avBg = agentAv ? agentAv.style.background : 'linear-gradient(135deg,#059669,#10B981)';
+            const row = document.createElement('div');
+            row.id = 'cc-typing-indicator';
+            row.className = 'cc-typing-row';
+            row.innerHTML = `
+              <div class="cc-mini-av" style="background:${avBg}">${agentAv ? agentAv.textContent : 'S'}</div>
+              <div class="cc-typing-bubble">
+                <div class="cc-dot-typing"></div><div class="cc-dot-typing"></div><div class="cc-dot-typing"></div>
+              </div>`;
+            thread.appendChild(row);
+            thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+        }
+        function ccHideTyping() { document.getElementById('cc-typing-indicator')?.remove(); }
+
+        // ── Init ─────────────────────────────────────────────────
+        async function custInitChat() {
+            const res = await API.get('chat/ping.php');
+            const avail = res.success && res.data.available;
+            const msg = document.getElementById('cc-avail-msg');
+
+            if (avail) {
+                msg.innerHTML = `<span style="color:var(--success)">🟢 ${res.data.agents_online} agent(s) online — we usually reply within a minute</span>`;
+                ccSetStatus('Agents Online', 'var(--success)');
+            } else {
+                msg.innerHTML = `<span style="color:var(--warning)">🟡 No agents online right now. Leave a message and we'll reply soon!</span>`;
+                ccSetStatus('Agents Offline', 'var(--warning)');
+            }
+
+            const savedId = sessionStorage.getItem('cc_chat_id');
+            if (savedId) {
+                const chk = await API.get(`chat/messages.php?chat_id=${savedId}&since_id=0`);
+                if (chk.success && chk.data.chat.status !== 'ended') {
+                    ccChatId = parseInt(savedId); ccLastId = 0;
+                    showChatArea(chk.data.chat);
+                    chk.data.messages.forEach(m => appendCCMsg(m));
+                    clearInterval(ccPoll);
+                    ccPoll = setInterval(ccPollMessages, 2000);
+                    return;
+                } else { sessionStorage.removeItem('cc_chat_id'); }
+            }
+        }
+
+        // ── Start Chat ───────────────────────────────────────────
+        async function custStartChat() {
+            const subject = document.getElementById('cc-subject').value.trim() || 'Live Chat Support';
+            const btn = document.getElementById('cc-start-btn');
+            btn.disabled = true; btn.textContent = 'Connecting…';
+            const res = await API.post('chat/start.php', { subject });
+            btn.disabled = false; btn.textContent = '💬 Start Live Chat';
+            if (!res.success) { Toast.error(res.error || 'Failed to start chat'); return; }
+            ccChatId = res.data.chat_id;
+            sessionStorage.setItem('cc_chat_id', ccChatId);
+            const mRes = await API.get(`chat/messages.php?chat_id=${ccChatId}&since_id=0`);
+            if (mRes.success) { showChatArea(mRes.data.chat); mRes.data.messages.forEach(m => appendCCMsg(m)); }
+            clearInterval(ccPoll);
+            ccPoll = setInterval(ccPollMessages, 2000);
+        }
+
+        // ── Show Chat Area ────────────────────────────────────────
+        function showChatArea(chat) {
+            document.getElementById('cc-start-screen').style.display = 'none';
+            document.getElementById('cc-ended-screen').style.display = 'none';
+            const area = document.getElementById('cc-chat-area');
+            area.style.display = 'flex'; area.style.flexDirection = 'column';
+            document.getElementById('cc-end-btn').style.display = 'block';
+            document.getElementById('cc-call-btn').style.display = 'inline-flex';
+
+            if (chat.agent_name) {
+                document.getElementById('cc-agent-name').textContent = chat.agent_name;
+                const av = document.getElementById('cc-agent-av');
+                av.textContent = Auth.initials(chat.agent_name);
+                av.style.background = 'linear-gradient(135deg,#059669,#10B981)';
+                ccSetStatus('Active', 'var(--success)');
+            }
+            if (!ccInputWired) {
+                ccInputWired = true;
+                const inp = document.getElementById('cc-input');
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ccSend(); } });
+                inp.addEventListener('input', () => {
+                    ccAutoResize(inp);
+                    if (!ccTyping) { ccTyping = true; API.post('chat/typing.php', { chat_id: ccChatId, typing: true }); }
+                    clearTimeout(ccTypTimeout);
+                    ccTypTimeout = setTimeout(() => { ccTyping = false; API.post('chat/typing.php', { chat_id: ccChatId, typing: false }); }, 2000);
+                });
+                document.getElementById('cc-send-btn').addEventListener('click', ccSend);
+            }
+        }
+
+        // ── Poll ──────────────────────────────────────────────────
+        async function ccPollMessages() {
+            if (!ccChatId) return;
+            const res = await API.get(`chat/messages.php?chat_id=${ccChatId}&since_id=${ccLastId}`);
+            if (!res.success) return;
+            const { chat, messages } = res.data;
+
+            if (chat.agent_name) {
+                document.getElementById('cc-agent-name').textContent = chat.agent_name;
+                const av = document.getElementById('cc-agent-av');
+                av.textContent = Auth.initials(chat.agent_name);
+                av.style.background = 'linear-gradient(135deg,#059669,#10B981)';
+            }
+
+            if (chat.status === 'ended') {
+                clearInterval(ccPoll); ccHideTyping();
+                document.getElementById('cc-chat-area').style.display = 'none';
+                document.getElementById('cc-ended-screen').style.display = 'flex';
+                document.getElementById('cc-ended-screen').style.flexDirection = 'column';
+                document.getElementById('cc-end-btn').style.display = 'none';
+                document.getElementById('cc-call-btn').style.display = 'none';
+                ccSetStatus('Chat Ended', 'var(--gray-400)');
+                return;
+            }
+
+            if (chat.status === 'waiting') {
+                ccSetStatus('Waiting for agent…', 'var(--warning)'); ccHideTyping();
+            } else if (chat.agent_typing) {
+                ccSetStatus('Agent is typing…', 'var(--primary)'); ccShowTyping();
+            } else {
+                ccSetStatus('Active', 'var(--success)'); ccHideTyping();
+            }
+
+            messages.forEach(m => appendCCMsg(m));
+        }
+
+        // ── Append a single message ───────────────────────────────
+        function appendCCMsg(m) {
+            const thread = document.getElementById('cc-msgs');
+            ccHideTyping();
+
+            if (m.sender_role === 'system') {
+                const pill = document.createElement('div');
+                pill.className = 'cc-sys';
+                pill.textContent = m.message;
+                thread.appendChild(pill);
+                ccLastId = Math.max(ccLastId, m.id);
+                thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+                return;
+            }
+
+            // Customer = LEFT,  Agent = RIGHT
+            const isCustomer = m.sender_role === 'customer';
+            const rowClass = isCustomer ? 'customer' : 'agent';
+            const avStyle = isCustomer
+                ? 'background:linear-gradient(135deg,#4F46E5,#7C3AED)'
+                : 'background:linear-gradient(135deg,#059669,#10B981)';
+            const initials = isCustomer
+                ? Auth.initials(Auth.user?.name || 'Me')
+                : Auth.initials(m.sender_name || 'Agent');
+            const label = isCustomer ? 'You' : escapeHtml(m.sender_name);
+
+            const row = document.createElement('div');
+            row.className = `cc-row ${rowClass}`;
+            row.innerHTML = `
+              <div class="cc-mini-av" style="${avStyle}">${initials}</div>
+              <div>
+                <div class="cc-bubble">${escapeHtml(m.message).replace(/\n/g, '<br>')}</div>
+                <div class="cc-time">${label} · ${Tickets.timeAgo(m.created_at)}</div>
+              </div>`;
+            thread.appendChild(row);
+            ccLastId = Math.max(ccLastId, m.id);
+            thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+
+            if (!isCustomer && document.getElementById('tab-live-chat').style.display === 'none') {
+                document.getElementById('chat-notif-badge').style.display = '';
+            }
+        }
+
+        // ── Send ──────────────────────────────────────────────────
+        async function ccSend() {
+            const inp = document.getElementById('cc-input');
+            const text = inp.value.trim();
+            if (!text || !ccChatId) return;
+            inp.value = ''; ccAutoResize(inp); ccTyping = false;
+            const res = await API.post('chat/send.php', { chat_id: ccChatId, message: text });
+            if (res.success) await ccPollMessages();
+            else Toast.error(res.error || 'Failed to send');
+        }
+
+        function ccAddEmoji(emoji) {
+            const inp = document.getElementById('cc-input');
+            inp.value += emoji; inp.focus(); ccAutoResize(inp);
+        }
+
+        function ccAutoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+        }
+
+        // ── End Chat ──────────────────────────────────────────────
+        async function custEndChat() {
+            if (!ccChatId || !confirm('End this chat?')) return;
+            const res = await API.post('chat/end.php', { chat_id: ccChatId });
+            if (res.success) {
+                clearInterval(ccPoll); ccHideTyping();
+                document.getElementById('cc-chat-area').style.display = 'none';
+                document.getElementById('cc-ended-screen').style.display = 'flex';
+                document.getElementById('cc-ended-screen').style.flexDirection = 'column';
+                document.getElementById('cc-end-btn').style.display = 'none';
+                sessionStorage.removeItem('cc_chat_id');
+                ccChatId = null; ccLastId = 0;
+            }
+        }
+
+        async function ccRate(stars) {
+            const screen = document.getElementById('cc-ended-screen');
+            if (stars <= 2) {
+                // Low rating -> Show Call Option
+                screen.innerHTML = `
+                    <div style="font-size:3.5rem">📞</div>
+                    <h3 style="margin:0;color:var(--gray-700)">We're sorry!</h3>
+                    <p style="color:var(--gray-500);text-align:center;max-width:320px;line-height:1.5;margin:12px 0">
+                        We apologize that we couldn't resolve your issue via chat.<br>
+                        Please speak directly with our support team.
+                    </p>
+                    <a href="tel:+15550123456+9" class="btn btn-primary btn-lg" style="margin-top:12px;display:inline-flex;align-items:center;gap:8px">
+                        📞 Call +1 (555) 012-3456
+                    </a>
+                    <button class="btn btn-outline" style="margin-top:16px" onclick="custRestartChat()">💬 Start New Chat</button>
+                    <button class="btn btn-text" style="color:var(--gray-400);font-size:.8rem;margin-top:8px" onclick="location.reload()">Return to Dashboard</button>
+                `;
+            } else {
+                // High rating -> Standard Thank You
+                const labels = ['', '😞 Poor', '😐 Fair', '😊 Good', '😃 Great', '🤩 Excellent'];
+                Toast.success(`Thanks for rating: ${labels[stars]}`);
+                screen.innerHTML = `
+                    <div style="font-size:3.5rem">✅</div>
+                    <h3 style="margin:0;color:var(--gray-700)">Thank you!</h3>
+                    <p style="color:var(--gray-500);text-align:center;margin:8px 0">
+                        We appreciate your feedback.
+                    </p>
+                    <div style="font-size:2rem;margin:16px 0">
+                        ${[...Array(5)].map((_, i) => `<span style="opacity:${i < stars ? 1 : .3};color:#FBBF24">⭐</span>`).join('')}
+                    </div>
+                    <button class="btn btn-primary" onclick="custRestartChat()">💬 Start New Chat</button>
+                    <button class="btn btn-text" style="color:var(--gray-400);font-size:.8rem;margin-top:8px" onclick="location.reload()">Return to Dashboard</button>
+                `;
+            }
+        }
+
+        function custRestartChat() {
+            ccChatId = null; ccLastId = 0; ccInputWired = false;
+            clearInterval(ccPoll); ccPoll = null;
+            sessionStorage.removeItem('cc_chat_id');
+            document.getElementById('cc-msgs').innerHTML = '';
+            document.getElementById('cc-start-screen').style.display = 'flex';
+            document.getElementById('cc-start-screen').style.flexDirection = 'column';
+            document.getElementById('cc-ended-screen').style.display = 'none';
+            document.getElementById('cc-chat-area').style.display = 'none';
+            document.getElementById('cc-agent-name').textContent = 'Support Team';
+            const av = document.getElementById('cc-agent-av');
+            av.textContent = 'S';
+            av.style.background = 'linear-gradient(135deg,#4F46E5,#7C3AED)';
+            ccSetStatus('Checking availability…', 'var(--gray-400)');
+
+            // Restore Rating Screen for next time
+            document.getElementById('cc-ended-screen').innerHTML = `
+                <div style="font-size:3.5rem">⭐</div>
+                <h3 style="margin:0">Chat Ended</h3>
+                <p style="color:var(--gray-500);text-align:center;margin:0">Rate your experience with our support agent.</p>
+                <div style="display:flex;gap:12px;font-size:2.2rem" id="cc-stars">
+                    ${[1, 2, 3, 4, 5].map(i => `
+                    <span style="cursor:pointer;transition:transform .1s"
+                        onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform=''"
+                        onclick="ccRate(${i})">⭐</span>`).join('')}
+                </div>
+                <button class="btn btn-primary" onclick="custRestartChat()">💬 Start New Chat</button>
+            `;
+        }
+        // ─── end Live Chat ────────────────────────────────────────
+
+        function showCustProfile() {
+            Modal.open(`
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">👤 My Profile</div><button class="modal-close" onclick="Modal.close()">✕</button></div>
+      <div class="modal-body">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--primary);color:#fff;font-size:1.5rem;font-weight:700;display:grid;place-items:center;margin:0 auto 12px">${Auth.user ? Auth.initials(Auth.user.name) : 'U'}</div>
+          <div style="font-size:1.1rem;font-weight:700">${Auth.user ? escapeHtml(Auth.user.name) : ''}</div>
+          <div style="color:var(--gray-500)">${Auth.user ? escapeHtml(Auth.user.email) : ''}</div>
+          <span class="badge badge-customer" style="margin-top:8px">Customer</span>
+        </div>
+        <button class="btn btn-danger w-full" onclick="Auth.logout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  `);
+        }
+
+        // ─── Responsive Sidebar ────────────────────────────────────
+        Sidebar.init();
+        // ─── end Responsive ────────────────────────────────────────
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Chat — GenDesk Agent</title>
+    <meta name="description" content="GenDesk live chat agent workspace" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+    <style>
+        /* ─── Chat Shell ─────────────────────────────────────────── */
+        .chat-app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        /* ─── Chat Sidebar ───────────────────────────────────────── */
+        .chat-sidebar {
+            width: 300px;
+            min-width: 300px;
+            background: #fff;
+            border-right: 1px solid var(--gray-200);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .chat-sidebar-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .chat-tab {
+            flex: 1;
+            padding: 10px;
+            font-size: .8rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            color: var(--gray-500);
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition);
+        }
+
+        .chat-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-list-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            transition: background var(--transition);
+            position: relative;
+        }
+
+        .chat-list-item:hover {
+            background: var(--gray-50);
+        }
+
+        .chat-list-item.active {
+            background: var(--primary-bg);
+            border-left: 3px solid var(--primary);
+        }
+
+        .chat-list-item.waiting {
+            border-left: 3px solid var(--warning);
+        }
+
+        .cli-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .95rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .cli-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cli-name {
+            font-size: .875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .cli-last {
+            font-size: .75rem;
+            color: var(--gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .cli-time {
+            font-size: .7rem;
+            color: var(--gray-400);
+        }
+
+        .cli-unread {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 99px;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 2px 6px;
+        }
+
+        .waiting-badge {
+            background: var(--warning);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .empty-chat-list {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-400);
+            font-size: .85rem;
+        }
+
+        .agent-status-bar {
+            padding: 10px 16px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .8rem;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            flex-shrink: 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        /* ─── Chat Main Area ─────────────────────────────────────── */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-top-bar {
+            padding: 16px 20px;
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .chat-top-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .chat-top-info {
+            flex: 1;
+        }
+
+        .chat-top-name {
+            font-weight: 700;
+            font-size: .95rem;
+        }
+
+        .chat-top-status {
+            font-size: .75rem;
+            color: var(--gray-500);
+        }
+
+        .chat-top-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .no-chat-selected {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            gap: 12px;
+        }
+
+        .no-chat-selected .nc-icon {
+            font-size: 4rem;
+            opacity: .3;
+        }
+
+        /* ─── Messages Area ──────────────────────────────────────── */
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #F9FAFB;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 10px;
+            max-width: 72%;
+        }
+
+        .chat-msg.from-agent {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .chat-msg.from-customer {
+            align-self: flex-start;
+        }
+
+        .chat-msg.is-system {
+            align-self: center;
+            max-width: 90%;
+        }
+
+        .chat-msg-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .8rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .chat-msg-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-msg-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: .875rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .from-customer .chat-msg-bubble {
+            background: #fff;
+            color: var(--gray-800);
+            border: 1px solid var(--gray-200);
+            border-bottom-left-radius: 4px;
+        }
+
+        .from-agent .chat-msg-bubble {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .is-system .chat-msg-bubble {
+            background: var(--gray-200);
+            color: var(--gray-600);
+            font-size: .8rem;
+            text-align: center;
+            border-radius: 99px;
+            padding: 6px 14px;
+        }
+
+        .chat-msg-meta {
+            font-size: .68rem;
+            color: var(--gray-400);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .from-agent .chat-msg-meta {
+            text-align: right;
+        }
+
+        .read-check {
+            color: var(--primary);
+        }
+
+        /* ─── Typing Indicator ───────────────────────────────────── */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 12px 14px;
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-400);
+            animation: typing-bounce .9s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes typing-bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(.5);
+                opacity: .5
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        /* ─── Chat Input Box ─────────────────────────────────────── */
+        .chat-input-area {
+            padding: 16px 20px;
+            background: #fff;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-textarea {
+            flex: 1;
+            min-height: 44px;
+            max-height: 140px;
+            resize: none;
+            padding: 12px 16px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-family: inherit;
+            font-size: .875rem;
+            outline: none;
+            transition: border-color var(--transition);
+            line-height: 1.5;
+            overflow-y: auto;
+        }
+
+        .chat-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-input-hint {
+            font-size: .7rem;
+            color: var(--gray-400);
+            margin-top: 6px;
+        }
+
+        /* ─── Queue Panel ────────────────────────────────────────── */
+        .queue-item {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .queue-item:hover {
+            background: var(--gray-50);
+        }
+
+        .queue-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .queue-wait {
+            font-size: .75rem;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .accept-btn {
+            padding: 6px 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .accept-btn:hover {
+            background: var(--primary-dark, #4338CA);
+        }
+
+        /* ─── Rating Modal styling (re-use modal) ────────────────── */
+        .star-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .star {
+            opacity: .3;
+            transition: opacity .15s;
+        }
+
+        .star.active {
+            opacity: 1;
+        }
+
+        /* ─── Chat List Toggle btn (mobile) ─────────────────────── */
+        .chat-panel-toggle {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* ─── Chat Responsive ────────────────────────────────────── */
+        /* Tablet landscape: narrow chat list */
+        @media (max-width: 1024px) {
+            .chat-sidebar {
+                width: 240px;
+                min-width: 240px;
+            }
+        }
+
+        /* Mobile: chat list becomes a slide-up overlay drawer */
+        @media (max-width: 768px) {
+            .chat-app {
+                flex-direction: column;
+                height: 100dvh;
+            }
+
+            .chat-sidebar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                min-width: unset;
+                height: 60vh;
+                max-height: 600px;
+                border-right: none;
+                border-top: 2px solid var(--gray-200);
+                border-radius: 20px 20px 0 0;
+                box-shadow: 0 -8px 32px rgba(0, 0, 0, .18);
+                transform: translateY(105%);
+                transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+                z-index: 200;
+            }
+
+            .chat-sidebar.panel-open {
+                transform: translateY(0);
+            }
+
+            /* Grab handle visual */
+            .chat-sidebar-header::before {
+                content: '';
+                display: block;
+                width: 40px;
+                height: 4px;
+                background: var(--gray-300);
+                border-radius: 2px;
+                margin: 0 auto 12px;
+            }
+
+            .chat-main {
+                flex: 1;
+                overflow: hidden;
+            }
+
+            .chat-panel-toggle {
+                display: flex;
+            }
+
+            /* Overlay behind the drawer */
+            #chat-panel-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .4);
+                z-index: 199;
+                animation: fadeIn .2s ease;
+            }
+
+            #chat-panel-overlay.visible {
+                display: block;
+            }
+
+            /* Hide keyboard shortcut hint on mobile */
+            .chat-input-hint {
+                display: none;
+            }
+
+            /* Smaller input area */
+            .chat-input-area {
+                padding: 10px 14px;
+            }
+
+            .chat-top-bar {
+                padding: 12px 14px;
+            }
+        }
+
+        /* XS Mobile */
+        @media (max-width: 480px) {
+            .chat-sidebar {
+                height: 70vh;
+            }
+
+            .chat-top-actions .btn-sm {
+                font-size: .72rem;
+                padding: 5px 8px;
+            }
+        }
+    </style>
+</head>
+
+<body data-page="chat">
+    <div id="toast-container" class="toast-container"></div>
+    <div id="chat-panel-overlay" onclick="closeChatPanel()"></div>
+
+    <div class="chat-app">
+        <!-- Sidebar: Chat List -->
+        <div class="chat-sidebar" id="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>💬 Live Chat <span id="active-count" class="badge badge-new">0</span></h2>
+                <div style="font-size:.75rem;color:var(--gray-500)">Agent Workspace</div>
+            </div>
+            <div class="chat-tabs">
+                <div class="chat-tab active" id="tab-my" onclick="switchChatTab('my')">My Chats</div>
+                <div class="chat-tab" id="tab-queue" onclick="switchChatTab('queue')">Queue <span id="queue-badge"
+                        class="badge badge-urgent" style="display:none">0</span></div>
+            </div>
+            <div class="chat-list" id="chat-list">
+                <div class="empty-chat-list">Checking for chats…</div>
+            </div>
+            <div class="agent-status-bar">
+                <div class="online-dot" id="status-dot"></div>
+                <span id="status-text">You are Online</span>
+                <button onclick="goBack()"
+                    style="margin-left:auto;background:none;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:4px 10px;font-size:.75rem;cursor:pointer;color:var(--gray-600)">←
+                    Back</button>
+            </div>
+        </div>
+
+        <!-- Main: Chat Window -->
+        <div class="chat-main" id="chat-main">
+            <div class="no-chat-selected" id="no-chat">
+                <div class="nc-icon">💬</div>
+                <h3 style="margin:0;color:var(--gray-500)">Select a chat to start</h3>
+                <p style="margin:0;font-size:.875rem">Pick from your active chats or accept from the queue.</p>
+            </div>
+
+            <div id="chat-window" style="display:none;flex-direction:column;height:100%">
+                <!-- Top Bar -->
+                <div class="chat-top-bar">
+                    <button class="chat-panel-toggle" onclick="toggleChatPanel()">☰ <span>Chat List</span></button>
+                    <div class="chat-top-avatar" id="ct-avatar">C</div>
+                    <div class="chat-top-info">
+                        <div class="chat-top-name" id="ct-name">—</div>
+                        <div class="chat-top-status" id="ct-status">Active</div>
+                    </div>
+                    <div class="chat-top-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="convertToTicket()"
+                            title="Convert to Ticket">🎫 To Ticket</button>
+                        <button class="btn btn-danger btn-sm" onclick="endCurrentChat()">✕ End Chat</button>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div class="chat-messages-area" id="chat-messages"></div>
+
+                <!-- Input -->
+                <div class="chat-input-area">
+                    <div class="chat-input-row">
+                        <textarea class="chat-textarea" id="chat-input" placeholder="Type a message… (Enter to send)"
+                            rows="1"></textarea>
+                        <button class="chat-send-btn" id="send-btn" title="Send">➤</button>
+                    </div>
+                    <div class="chat-input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // ─── State ───────────────────────────────────────────────────
+        let currentChatId = null;
+        let lastMsgId = 0;
+        let pollInterval = null;
+        let pingInterval = null;
+        let chatTab = 'my';
+        let typingTimeout = null;
+        let isTyping = false;
+
+        // ─── Init ─────────────────────────────────────────────────────
+        window.init_chat = async function () {
+            if (!['agent', 'admin'].includes(Auth.user?.role)) {
+                window.location.href = 'login.html'; return;
+            }
+            await pingOnline();
+            await loadChatList();
+            await loadQueue();
+
+            // Heartbeat every 20s
+            pingInterval = setInterval(() => pingOnline(), 20000);
+            // Refresh sidebar list every 5s
+            setInterval(() => { loadChatList(); loadQueue(); }, 5000);
+
+            // Input events
+            const input = document.getElementById('chat-input');
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+            });
+            input.addEventListener('input', () => {
+                autoResize(input);
+                sendTyping(true);
+                clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(() => sendTyping(false), 2000);
+            });
+            document.getElementById('send-btn').addEventListener('click', sendMsg);
+        };
+
+        function goBack() { window.location.href = Auth.user.role === 'admin' ? 'admin.html' : 'agent.html'; }
+
+        // ─── Agent Heartbeat ──────────────────────────────────────────
+        async function pingOnline() {
+            await API.post('chat/ping.php', {});
+            document.getElementById('status-dot').style.background = 'var(--success)';
+            document.getElementById('status-text').textContent = 'You are Online';
+        }
+
+        // ─── Chat Tabs ────────────────────────────────────────────────
+        function switchChatTab(tab) {
+            chatTab = tab;
+            document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'my') renderMyChatList();
+            if (tab === 'queue') renderQueueList();
+        }
+
+        // ─── Load Sidebar Lists ───────────────────────────────────────
+        let myChatData = [];
+        let queueData = [];
+
+        async function loadChatList() {
+            const res = await API.get('chat/sessions.php');
+            if (res.success) {
+                myChatData = res.data.chats;
+                document.getElementById('active-count').textContent = myChatData.length;
+                if (chatTab === 'my') renderMyChatList();
+            }
+        }
+
+        async function loadQueue() {
+            const res = await API.get('chat/sessions.php?queue=1');
+            if (res.success) {
+                queueData = res.data.chats;
+                const badge = document.getElementById('queue-badge');
+                if (queueData.length > 0) {
+                    badge.style.display = '';
+                    badge.textContent = queueData.length;
+                } else {
+                    badge.style.display = 'none';
+                }
+                if (chatTab === 'queue') renderQueueList();
+            }
+        }
+
+        function renderMyChatList() {
+            const list = document.getElementById('chat-list');
+            if (!myChatData.length) {
+                list.innerHTML = '<div class="empty-chat-list">💬<br>No active chats<br><span style="font-size:.75rem">Check the Queue tab</span></div>';
+                return;
+            }
+            list.innerHTML = myChatData.map(c => `
+    <div class="chat-list-item ${c.id == currentChatId ? 'active' : ''} ${c.status === 'waiting' ? 'waiting' : ''}" onclick="openChat(${c.id})">
+      <div class="cli-avatar" style="background:${stringToColor(c.customer_name)}">${Auth.initials(c.customer_name)}</div>
+      <div class="cli-info">
+        <div class="cli-name">${escapeHtml(c.customer_name)} ${c.status === 'waiting' ? '<span class="waiting-badge">waiting</span>' : ''}</div>
+        <div class="cli-last">${c.last_message ? escapeHtml(c.last_message).substring(0, 40) : 'No messages yet'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="cli-time">${timeAgo(c.updated_at)}</div>
+        ${c.unread > 0 ? `<div class="cli-unread">${c.unread}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function renderQueueList() {
+            const list = document.getElementById('chat-list');
+            if (!queueData.length) {
+                list.innerHTML = '<div class="empty-chat-list">🎉<br>Queue is empty</div>';
+                return;
+            }
+            list.innerHTML = queueData.map(c => `
+    <div class="queue-item">
+      <div class="queue-item-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="cli-avatar" style="background:${stringToColor(c.customer_name)};width:32px;height:32px;font-size:.8rem">${Auth.initials(c.customer_name)}</div>
+          <div>
+            <div style="font-size:.875rem;font-weight:600">${escapeHtml(c.customer_name)}</div>
+            <div style="font-size:.72rem;color:var(--gray-500)">${escapeHtml(c.customer_email)}</div>
+          </div>
+        </div>
+        <div class="queue-wait">⏳ ${timeAgo(c.created_at)}</div>
+      </div>
+      <div style="font-size:.8rem;color:var(--gray-500);margin-bottom:10px">${c.msg_count} message(s) · <em>${escapeHtml(c.subject || 'Live Chat')}</em></div>
+      <button class="accept-btn" onclick="acceptChat(${c.id})">✅ Accept Chat</button>
+    </div>
+  `).join('');
+        }
+
+        // ─── Open / Poll Chat ─────────────────────────────────────────
+        async function openChat(chatId) {
+            if (currentChatId === chatId) return;
+
+            // Clear old poll
+            clearInterval(pollInterval);
+            currentChatId = chatId;
+            lastMsgId = 0;
+
+            document.getElementById('no-chat').style.display = 'none';
+            document.getElementById('chat-window').style.display = 'flex';
+            document.getElementById('chat-messages').innerHTML = '<div class="loading-state"><div class="loading-spinner"></div></div>';
+
+            // Highlight sidebar
+            renderMyChatList();
+
+            // First poll — load all messages
+            await pollMessages();
+            // Then poll every 2s
+            pollInterval = setInterval(pollMessages, 2000);
+        }
+
+        async function pollMessages() {
+            if (!currentChatId) return;
+            const res = await API.get(`chat/messages.php?chat_id=${currentChatId}&since_id=${lastMsgId}`);
+            if (!res.success) return;
+
+            const { chat, messages } = res.data;
+
+            // Update top bar
+            document.getElementById('ct-name').textContent = chat.customer_name;
+            document.getElementById('ct-avatar').textContent = Auth.initials(chat.customer_name);
+            document.getElementById('ct-avatar').style.background = stringToColor(chat.customer_name);
+
+            const statusText = chat.status === 'ended' ? '🔴 Chat Ended'
+                : chat.status === 'waiting' ? '🟡 Waiting for agent'
+                    : chat.customer_typing ? '✏️ Customer is typing…'
+                        : '🟢 Active';
+            document.getElementById('ct-status').textContent = statusText;
+
+            // Append new messages
+            if (messages.length > 0) {
+                const thread = document.getElementById('chat-messages');
+                // Remove loading spinner if present
+                const spinner = thread.querySelector('.loading-state');
+                if (spinner) spinner.remove();
+
+                messages.forEach(m => {
+                    const isAgent = m.sender_role === 'agent';
+                    const isSystem = m.sender_role === 'system';
+                    const cls = isSystem ? 'is-system' : (isAgent ? 'from-agent' : 'from-customer');
+                    const el = document.createElement('div');
+                    el.className = 'chat-msg ' + cls;
+                    el.dataset.id = m.id;
+
+                    if (isSystem) {
+                        el.innerHTML = `<div class="chat-msg-content"><div class="chat-msg-bubble">${escapeHtml(m.message)}</div></div>`;
+                    } else {
+                        const avatarBg = isAgent ? 'var(--primary)' : stringToColor(m.sender_name);
+                        el.innerHTML = `
+          <div class="chat-msg-avatar" style="background:${avatarBg}">${Auth.initials(m.sender_name)}</div>
+          <div class="chat-msg-content">
+            <div class="chat-msg-bubble">${escapeHtml(m.message).replace(/\n/g, '<br>')}</div>
+            <div class="chat-msg-meta">${m.sender_name} · ${timeAgo(m.created_at)}${isAgent && m.is_read ? ' <span class="read-check">✓✓</span>' : ''}</div>
+          </div>`;
+                    }
+                    thread.appendChild(el);
+                    lastMsgId = Math.max(lastMsgId, m.id);
+                });
+
+                // Scroll to bottom
+                if (messages.length > 0) {
+                    thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+                }
+            }
+
+            // If chat ended, disable input
+            if (chat.status === 'ended') {
+                document.getElementById('chat-input').disabled = true;
+                document.getElementById('send-btn').disabled = true;
+                clearInterval(pollInterval);
+            }
+        }
+
+        // ─── Mobile Panel Toggle ──────────────────────────────────────
+        function toggleChatPanel() {
+            const el = document.getElementById('chat-sidebar');
+            const ov = document.getElementById('chat-panel-overlay');
+            el.classList.toggle('panel-open');
+            ov.classList.toggle('visible');
+        }
+
+        function closeChatPanel() {
+            document.getElementById('chat-sidebar').classList.remove('panel-open');
+            document.getElementById('chat-panel-overlay').classList.remove('visible');
+        }
+
+        // Auto-close panel when a chat is selected on mobile
+        const _origOpenChat = openChat;
+        openChat = async function (id) {
+            await _origOpenChat(id);
+            if (window.innerWidth <= 768) closeChatPanel();
+        };
+
+        // ─── Send Message ─────────────────────────────────────────────
+        async function sendMsg() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChatId) return;
+
+            input.value = '';
+            autoResize(input);
+            sendTyping(false);
+
+            const res = await API.post('chat/send.php', { chat_id: currentChatId, message: text });
+            if (!res.success) Toast.error(res.error || 'Failed to send');
+            else await pollMessages();
+        }
+
+        // ─── Typing ───────────────────────────────────────────────────
+        function sendTyping(typing) {
+            if (!currentChatId || typing === isTyping) return;
+            isTyping = typing;
+            API.post('chat/typing.php', { chat_id: currentChatId, typing });
+        }
+
+        // ─── Accept from Queue ────────────────────────────────────────
+        async function acceptChat(chatId) {
+            const res = await API.post('chat/accept.php', { chat_id: chatId });
+            if (res.success) {
+                Toast.success('Chat accepted!');
+                await loadChatList();
+                switchChatTab('my');
+                await openChat(chatId);
+            } else {
+                Toast.error(res.error || 'Could not accept chat');
+            }
+        }
+
+        // ─── End Chat ─────────────────────────────────────────────────
+        async function endCurrentChat() {
+            if (!currentChatId) return;
+            // Show rating modal for agent
+            showRatingModal(async (rating, comment) => {
+                const res = await API.post('chat/end.php', { chat_id: currentChatId, rating, rating_comment: comment });
+                if (res.success) {
+                    Toast.success('Chat ended');
+                    clearInterval(pollInterval);
+                    currentChatId = null;
+                    document.getElementById('chat-window').style.display = 'none';
+                    document.getElementById('no-chat').style.display = '';
+                    await loadChatList();
+                } else Toast.error(res.error);
+            });
+        }
+
+        async function convertToTicket() {
+            if (!currentChatId) return;
+            if (!confirm('Convert this chat to a support ticket?')) return;
+            const res = await API.post('chat/end.php', { chat_id: currentChatId, convert_to_ticket: true });
+            if (res.success) {
+                Toast.success('Converted to ticket ' + res.data.ticket_number + '!');
+                clearInterval(pollInterval);
+                currentChatId = null;
+                document.getElementById('chat-window').style.display = 'none';
+                document.getElementById('no-chat').style.display = '';
+                await loadChatList();
+            } else Toast.error(res.error);
+        }
+
+        // ─── Rating Modal ─────────────────────────────────────────────
+        function showRatingModal(callback) {
+            let selectedRating = 0;
+            Modal.open(`
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">⭐ Rate This Session</div><button class="modal-close" onclick="Modal.close()">✕</button></div>
+      <div class="modal-body">
+        <p style="color:var(--gray-600);font-size:.9rem;text-align:center">Optionally rate the customer interaction before ending.</p>
+        <div class="star-row" id="star-row">
+          ${[1, 2, 3, 4, 5].map(n => `<span class="star" data-val="${n}" onclick="setRating(${n})">⭐</span>`).join('')}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment (optional)</label>
+          <textarea class="form-control" id="rating-comment" rows="3" placeholder="Any notes about this chat…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="endNow(0,'')">Skip & End</button>
+        <button class="btn btn-primary" onclick="endNow(window._chatRating||0, document.getElementById('rating-comment').value)">End Chat</button>
+      </div>
+    </div>
+  `);
+            window._chatRatingCallback = callback;
+            window._chatRating = 0;
+        }
+
+        window.setRating = function (val) {
+            window._chatRating = val;
+            document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < val));
+        };
+        window.endNow = function (rating, comment) {
+            Modal.close();
+            if (window._chatRatingCallback) window._chatRatingCallback(rating, comment);
+        };
+
+        // ─── Helpers ──────────────────────────────────────────────────
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+        }
+
+        function timeAgo(dateStr) {
+            if (!dateStr) return '';
+            return Tickets.timeAgo(dateStr);
+        }
+    </script>
+</body>
+
+</html>

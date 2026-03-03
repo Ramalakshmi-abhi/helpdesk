@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GenDesk Enterprise Support</title>
+    <meta name="description" content="GenDesk — Enterprise Customer Support Platform" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>" />
+    <style>
+        .landing {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(79, 70, 229, .25) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            border-radius: 50%;
+        }
+
+        .landing::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(6, 182, 212, .18) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            border-radius: 50%;
+        }
+
+        .landing-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+
+        .landing-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(79, 70, 229, .2);
+            border: 1px solid rgba(79, 70, 229, .4);
+            color: #818CF8;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            margin-bottom: 24px;
+        }
+
+        .landing h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .landing h1 span {
+            background: linear-gradient(135deg, #818CF8, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .landing p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, .6);
+            margin-bottom: 32px;
+            line-height: 1.7;
+        }
+
+        .landing-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 48px;
+            text-align: left;
+        }
+
+        .feat-card {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .feat-icon {
+            font-size: 1.75rem;
+            margin-bottom: 10px;
+        }
+
+        .feat-title {
+            font-size: .95rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .feat-desc {
+            font-size: .8rem;
+            color: rgba(255, 255, 255, .5);
+            line-height: 1.5;
+        }
+
+        @media(max-width:900px) {
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:640px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .landing h1 {
+                font-size: 2rem;
+            }
+
+            .landing-btns {
+                flex-direction: column;
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .landing-btns .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="landing">
+        <div class="landing-content">
+            <div class="landing-badge">✨ Enterprise Support Platform v2.0</div>
+            <h1>Customer Support<br /><span>Reinvented</span></h1>
+            <p>A powerful, Zendesk-level helpdesk platform built for modern teams.<br />Manage tickets, delight
+                customers, empower agents.</p>
+            <div class="landing-btns">
+                <a href="login.html" class="btn btn-primary btn-lg">Sign In →</a>
+                <a href="register.html" class="btn btn-lg"
+                    style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)">Create
+                    Account</a>
+                <a href="help.html" class="btn btn-lg"
+                    style="background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1)">Help
+                    Center 📚</a>
+            </div>
+
+            <div class="features">
+                <div class="feat-card">
+                    <div class="feat-icon">🎫</div>
+                    <div class="feat-title">Smart Ticketing</div>
+                    <div class="feat-desc">Auto-assign, priority queuing, and status tracking for every support request.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">👥</div>
+                    <div class="feat-title">Multi-Role Access</div>
+                    <div class="feat-desc">Separate dashboards for Admins, Agents, and Customers with role-based
+                        permissions.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">📊</div>
+                    <div class="feat-title">Analytics Dashboard</div>
+                    <div class="feat-desc">Real-time insights on ticket volume, resolution times, and agent performance.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">💬</div>
+                    <div class="feat-title">Live Chat Widget</div>
+                    <div class="feat-desc">Embeddable chat widget that auto-converts conversations to support tickets.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">📚</div>
+                    <div class="feat-title">Knowledge Base</div>
+                    <div class="feat-desc">Self-service help articles to reduce ticket volume and empower customers.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">🔔</div>
+                    <div class="feat-title">Notifications</div>
+                    <div class="feat-desc">Real-time alerts for ticket updates, agent replies, and status changes.</div>
+                </div>
+            </div>
+
+            <div
+                style="margin-top:32px;padding:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px">
+                <div style="font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:8px">🔑 Quick Demo Access</div>
+                <div
+                    style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.825rem;color:rgba(255,255,255,.7)">
+                    <span>👑 Admin: admin@helpdesk.com</span>
+                    <span>🛠 Agent: agent@helpdesk.com</span>
+                    <span>👤 Customer: customer@helpdesk.com</span>
+                    <span style="color:rgba(255,255,255,.4)">Password: Admin@1234</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-redirect if already logged in
+        fetch('api/session.php', { credentials: 'include' })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    const role = d.data.role;
+                    if (role === 'admin') window.location.href = 'admin.html';
+                    else if (role === 'agent') window.location.href = 'agent.html';
+                    else window.location.href = 'customer.html';
+                }
+            }).catch(() => { });
+    </script>
+</body>
+
+</html>

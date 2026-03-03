@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ticket — GenDesk Support</title>
+    <meta name="description" content="Ticket conversation view." />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>" />
+    <style>
+        .msg-typing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gray-400);
+            font-size: .8rem;
+        }
+
+        .msg-typing span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            animation: bounce .8s infinite;
+        }
+
+        .msg-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .msg-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0)
+            }
+
+            40% {
+                transform: scale(1)
+            }
+        }
+
+        .attach-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--gray-100);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-size: .8rem;
+            text-decoration: none;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+            transition: all var(--transition);
+        }
+
+        .attach-chip:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .78rem;
+            color: var(--gray-500);
+            padding: 4px 0;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body data-page="ticket">
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sidebar backdrop overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="Sidebar.close()"></div>
+
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-close-btn" onclick="Sidebar.close()" title="Close menu">✕</button>
+            <div class="sidebar-logo">
+                <div class="logo-icon">🎫</div>
+                <div>
+                    <div class="logo-text">GenDesk</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="goBack()"><span class="nav-icon">← </span><span class="nav-label">Back to
+                        Tickets</span></div>
+                <div class="nav-item" onclick="window.open('help.html','_blank')"><span class="nav-icon">📚</span><span
+                        class="nav-label">Knowledge Base</span></div>
+            </nav>
+            <div class="sidebar-user">
+                <div class="user-avatar" id="sidebar-user-avatar">U</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-user-name">Loading…</div>
+                    <div class="user-role" id="sidebar-user-role">—</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="top-header">
+                <button class="hamburger-btn" id="hamburger-btn" onclick="Sidebar.toggle()" title="Menu"
+                    aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+                <div>
+                    <div class="header-title" id="ticket-title-header">Loading ticket…</div>
+                </div>
+                <div class="header-actions">
+                    <div style="position:relative"><button class="header-btn" id="notif-btn">🔔<span class="notif-dot"
+                                style="display:none"></span></button></div>
+                    <button class="header-btn" id="logout-btn" title="Logout">🚪</button>
+                </div>
+            </header>
+
+            <main class="page-content" id="ticket-main" style="display:none">
+                <!-- Ticket header info bar -->
+                <div class="card" style="margin-bottom:20px">
+                    <div style="padding:16px 20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+                        <div style="flex:1;min-width:200px">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                                <span class="ticket-number" id="t-number">—</span>
+                                <span id="t-status-badge">—</span>
+                                <span id="t-priority-badge">—</span>
+                            </div>
+                            <h1 style="font-size:1.15rem;font-weight:700;color:var(--gray-900)" id="t-subject">—</h1>
+                            <div style="font-size:.825rem;color:var(--gray-500);margin-top:6px">
+                                📅 Created <span id="t-created">—</span> &nbsp;·&nbsp; 📝 Updated <span
+                                    id="t-updated">—</span>
+                            </div>
+                        </div>
+                        <div id="ticket-admin-actions" style="display:flex;gap:8px;flex-wrap:wrap;display:none">
+                            <select class="form-control form-select" id="status-select" onchange="changeStatus()"
+                                style="width:150px;padding:8px 12px">
+                                <option value="open">🔴 Open</option>
+                                <option value="pending">🟡 Pending</option>
+                                <option value="resolved">🟢 Resolved</option>
+                                <option value="closed">⚫ Closed</option>
+                            </select>
+                            <select class="form-control form-select" id="priority-select" onchange="changePriority()"
+                                style="width:150px;padding:8px 12px">
+                                <option value="low">🔵 Low</option>
+                                <option value="medium">🟡 Medium</option>
+                                <option value="high">🟠 High</option>
+                                <option value="urgent">🔴 Urgent</option>
+                            </select>
+                            <button class="btn btn-outline btn-sm" onclick="showAssignModal()">👤 Assign</button>
+                        </div>
+                        <!-- Customer can close ticket -->
+                        <div id="ticket-customer-actions" style="display:none">
+                            <button class="btn btn-secondary btn-sm" onclick="closeMyTicket()">✕ Close Ticket</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="conversation-layout">
+                    <!-- LEFT: Messages -->
+                    <div>
+                        <!-- Messages thread -->
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <div class="card-title">💬 Conversation</div>
+                                <span id="msg-count" class="badge badge-medium">0 messages</span>
+                            </div>
+                            <div style="padding:20px">
+                                <div class="messages-thread" id="messages-thread">
+                                    <div class="loading-state">
+                                        <div class="loading-spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reply Box -->
+                        <div class="reply-box">
+                            <div class="reply-box-tabs">
+                                <div class="reply-tab active" onclick="setReplyType('reply',this)">💬 Reply</div>
+                                <div class="reply-tab" id="internal-tab" onclick="setReplyType('note',this)"
+                                    style="display:none">📝 Internal Note</div>
+                            </div>
+                            <div class="reply-box-body">
+                                <textarea class="reply-textarea" id="reply-textarea"
+                                    placeholder="Type your reply… Press Ctrl+Enter to send."></textarea>
+                            </div>
+                            <div class="reply-box-footer">
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <label class="btn btn-secondary btn-sm" style="cursor:pointer" title="Attach file">
+                                        📎 Attach
+                                        <input type="file" id="reply-file" style="display:none"
+                                            accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.txt"
+                                            onchange="handleFileAttach(this)" />
+                                    </label>
+                                    <div id="attach-preview" style="font-size:.8rem;color:var(--gray-500)"></div>
+                                </div>
+                                <button class="btn btn-primary" id="send-reply-btn" onclick="sendReply()">Send Reply
+                                    →</button>
+                            </div>
+                        </div>
+
+                        <!-- Attachments -->
+                        <div id="attachments-section" class="card" style="margin-top:16px;display:none">
+                            <div class="card-header">
+                                <div class="card-title">📎 Attachments</div>
+                            </div>
+                            <div class="card-body" id="attachments-list" style="display:flex;flex-wrap:wrap;gap:8px">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Ticket Meta Sidebar -->
+                    <div style="display:flex;flex-direction:column;gap:16px">
+                        <!-- Ticket Info -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">📋 Ticket Details</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="ticket-meta">
+                                    <div>
+                                        <div class="meta-label">Customer</div>
+                                        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                                            <div class="avatar avatar-sm" id="cust-avatar"
+                                                style="background:var(--primary)">C</div>
+                                            <div>
+                                                <div class="meta-value" id="cust-name">—</div>
+                                                <div style="font-size:.75rem;color:var(--gray-400)" id="cust-email">—
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="meta-label">Assigned Agent</div>
+                                        <div class="meta-value" id="agent-name">Unassigned</div>
+                                    </div>
+                                    <div>
+                                        <div class="meta-label">Category</div>
+                                        <div class="meta-value" id="t-category">—</div>
+                                    </div>
+                                    <div>
+                                        <div class="meta-label">First Response</div>
+                                        <div class="meta-value" id="t-first-response">—</div>
+                                    </div>
+                                    <div>
+                                        <div class="meta-label">Resolved At</div>
+                                        <div class="meta-value" id="t-resolved-at">—</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Log (admin/agent only) -->
+                        <div class="card" id="activity-card" style="display:none">
+                            <div class="card-header">
+                                <div class="card-title">🕒 Activity Log</div>
+                            </div>
+                            <div class="card-body" id="activity-log" style="padding:8px 20px"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <div id="ticket-loading" class="loading-state" style="padding:64px">
+                <div class="loading-spinner"></div>
+                <p>Loading ticket…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Modal -->
+    <script src="js/app.js"></script>
+    <script>
+        let currentTicket = null;
+        let replyIsInternal = false;
+        let ticketId = null;
+
+        window.init_ticket = async function () {
+            ticketId = getParam('id');
+            if (!ticketId) { window.location.href = Auth.user.role === 'admin' ? 'admin.html' : (Auth.user.role === 'agent' ? 'agent.html' : 'customer.html'); return; }
+
+            // Show agent-only tab
+            if (['admin', 'agent'].includes(Auth.user.role)) {
+                document.getElementById('internal-tab').style.display = '';
+                document.getElementById('ticket-admin-actions').style.display = 'flex';
+            }
+            if (Auth.user.role === 'customer') {
+                document.getElementById('ticket-customer-actions').style.display = 'block';
+            }
+
+            await loadTicket();
+
+            // Ctrl+Enter to send
+            document.getElementById('reply-textarea')?.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendReply(); }
+            });
+        };
+
+        function goBack() {
+            const role = Auth.user?.role;
+            window.location.href = role === 'admin' ? 'admin.html' : (role === 'agent' ? 'agent.html' : 'customer.html');
+        }
+
+        async function loadTicket() {
+            const res = await API.get(`get-ticket.php?id=${ticketId}`);
+            document.getElementById('ticket-loading').style.display = 'none';
+
+            if (!res.success) {
+                Toast.error(res.error || 'Failed to load ticket');
+                return;
+            }
+
+            const { ticket, messages, attachments, activity } = res.data;
+            currentTicket = ticket;
+            document.getElementById('ticket-main').style.display = '';
+
+            // Header
+            document.getElementById('ticket-title-header').textContent = ticket.ticket_number + ': ' + ticket.subject;
+            document.getElementById('t-number').textContent = ticket.ticket_number;
+            document.getElementById('t-status-badge').innerHTML = Tickets.statusBadge(ticket.status);
+            document.getElementById('t-priority-badge').innerHTML = Tickets.priorityBadge(ticket.priority);
+            document.getElementById('t-subject').textContent = ticket.subject;
+            document.getElementById('t-created').textContent = Tickets.formatDate(ticket.created_at);
+            document.getElementById('t-updated').textContent = Tickets.timeAgo(ticket.updated_at);
+
+            // Meta sidebar
+            document.getElementById('cust-name').textContent = ticket.customer_name;
+            document.getElementById('cust-email').textContent = ticket.customer_email;
+            document.getElementById('cust-avatar').textContent = Auth.initials(ticket.customer_name);
+            document.getElementById('cust-avatar').style.background = stringToColor(ticket.customer_name);
+            document.getElementById('agent-name').textContent = ticket.agent_name || 'Unassigned';
+            document.getElementById('t-category').textContent = ticket.category || '—';
+            document.getElementById('t-first-response').textContent = ticket.first_response_at ? Tickets.formatDate(ticket.first_response_at) : 'Not yet';
+            document.getElementById('t-resolved-at').textContent = ticket.resolved_at ? Tickets.formatDate(ticket.resolved_at) : 'Not yet';
+
+            // Admin selects
+            if (document.getElementById('status-select')) {
+                document.getElementById('status-select').value = ticket.status;
+                document.getElementById('priority-select').value = ticket.priority;
+            }
+
+            // Messages
+            renderMessages(messages);
+            document.getElementById('msg-count').textContent = messages.length + ' message' + (messages.length !== 1 ? 's' : '');
+
+            // Attachments
+            if (attachments.length > 0) {
+                document.getElementById('attachments-section').style.display = '';
+                document.getElementById('attachments-list').innerHTML = attachments.map(a => {
+                    const icon = a.file_type?.includes('image') ? '🖼' : (a.file_type?.includes('pdf') ? '📄' : '📎');
+                    return `<a href="uploads/${a.file_path}" target="_blank" class="attach-chip">${icon} ${escapeHtml(a.file_name)}<span style="color:var(--gray-400)">(${formatFileSize(a.file_size)})</span></a>`;
+                }).join('');
+            }
+
+            // Activity log
+            if (activity && activity.length > 0) {
+                document.getElementById('activity-card').style.display = '';
+                document.getElementById('activity-log').innerHTML = activity.map(a => `
+      <div class="activity-item">
+        <div class="activity-dot"></div>
+        <div style="flex:1">${escapeHtml(a.action)}${a.old_value && a.new_value ? ` <em>${escapeHtml(a.old_value)} → ${escapeHtml(a.new_value)}</em>` : ''}</div>
+        <div style="white-space:nowrap">${Tickets.timeAgo(a.created_at)}</div>
+      </div>
+    `).join('');
+            }
+        }
+
+        function renderMessages(messages) {
+            const thread = document.getElementById('messages-thread');
+            if (!messages.length) {
+                thread.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>No messages yet.</p></div>';
+                return;
+            }
+
+            const isStaffRole = ['admin', 'agent'].includes(Auth.user.role);
+
+            thread.innerHTML = messages.map(m => {
+                const isCurrentUser = m.sender_id == Auth.user.id;
+                const isStaff = ['admin', 'agent'].includes(m.sender_role);
+                const fromStaff = isStaff && !isCurrentUser;
+                const bubbleClass = isCurrentUser ? 'from-staff' : (isStaff ? 'from-staff' : 'from-customer');
+                const internal = m.is_internal == 1;
+
+                return `
+    <div class="message-bubble ${isStaff ? 'from-staff' : 'from-customer'} ${internal ? 'message-internal' : ''}">
+      <div class="message-avatar" style="background:${stringToColor(m.sender_name)}">${Auth.initials(m.sender_name)}</div>
+      <div class="message-body">
+        ${internal ? '<div class="internal-label">🔒 Internal Note</div>' : ''}
+        <div class="message-meta">
+          <span class="message-sender">${escapeHtml(m.sender_name)}</span>
+          <span class="badge badge-${m.sender_role}">${m.sender_role}</span>
+          <span>${Tickets.timeAgo(m.created_at)}</span>
+        </div>
+        <div class="message-content">${escapeHtml(m.message).replace(/\n/g, '<br>')}</div>
+      </div>
+    </div>`;
+            }).join('');
+
+            // Scroll to bottom
+            thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+        }
+
+        function setReplyType(type, el) {
+            replyIsInternal = type === 'note';
+            document.querySelectorAll('.reply-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            const ta = document.getElementById('reply-textarea');
+            ta.placeholder = replyIsInternal ? '📝 Internal note (only agents/admins can see this)…' : '💬 Reply to customer…';
+            ta.style.background = replyIsInternal ? 'var(--warning-bg)' : '';
+        }
+
+        async function sendReply() {
+            const ta = document.getElementById('reply-textarea');
+            const msg = ta.value.trim();
+            if (!msg) { Toast.warning('Please type a message.'); return; }
+
+            const btn = document.getElementById('send-reply-btn');
+            btn.disabled = true; btn.textContent = 'Sending…';
+
+            // Show typing indicator
+            const thread = document.getElementById('messages-thread');
+            const typingEl = document.createElement('div');
+            typingEl.className = 'msg-typing';
+            typingEl.innerHTML = '<span></span><span></span><span></span> Sending…';
+            thread.appendChild(typingEl);
+
+            const res = await API.post('send-message.php', {
+                ticket_id: ticketId,
+                message: msg,
+                is_internal: replyIsInternal ? 1 : 0,
+            });
+
+            typingEl.remove();
+            btn.disabled = false; btn.textContent = 'Send Reply →';
+
+            if (res.success) {
+                ta.value = '';
+                // Handle file upload if any
+                const fileInput = document.getElementById('reply-file');
+                if (fileInput.files.length > 0) {
+                    const fd = new FormData();
+                    fd.append('ticket_id', ticketId);
+                    fd.append('file', fileInput.files[0]);
+                    await API.upload('upload-file.php', fd);
+                    fileInput.value = '';
+                    document.getElementById('attach-preview').textContent = '';
+                }
+                Toast.success(replyIsInternal ? 'Note added' : 'Reply sent!');
+                await loadTicket(); // Refresh
+            } else {
+                Toast.error(res.error || 'Failed to send');
+            }
+        }
+
+        function handleFileAttach(input) {
+            if (input.files.length > 0) {
+                document.getElementById('attach-preview').textContent = '📎 ' + input.files[0].name;
+            }
+        }
+
+        async function changeStatus() {
+            const status = document.getElementById('status-select').value;
+            const res = await API.post('change-status.php', { ticket_id: ticketId, status });
+            if (res.success) {
+                Toast.success('Status updated to ' + status);
+                document.getElementById('t-status-badge').innerHTML = Tickets.statusBadge(status);
+                if (currentTicket) currentTicket.status = status;
+            } else {
+                Toast.error(res.error);
+                document.getElementById('status-select').value = currentTicket?.status || 'open';
+            }
+        }
+
+        async function changePriority() {
+            const priority = document.getElementById('priority-select').value;
+            const res = await API.post('change-status.php', { ticket_id: ticketId, priority });
+            if (res.success) {
+                Toast.success('Priority updated to ' + priority);
+                document.getElementById('t-priority-badge').innerHTML = Tickets.priorityBadge(priority);
+            } else {
+                Toast.error(res.error);
+            }
+        }
+
+        async function closeMyTicket() {
+            if (!confirm('Close this ticket?')) return;
+            const res = await API.post('change-status.php', { ticket_id: ticketId, status: 'closed' });
+            if (res.success) { Toast.success('Ticket closed.'); await loadTicket(); }
+            else Toast.error(res.error);
+        }
+
+        async function showAssignModal() {
+            const agentsRes = await API.get('get-users.php?role=agent&limit=100');
+            if (!agentsRes.success) { Toast.error('Could not load agents'); return; }
+            const agents = agentsRes.data.users;
+
+            Modal.open(`
+    <div class="modal">
+      <div class="modal-header"><div class="modal-title">👤 Assign Ticket</div><button class="modal-close" onclick="Modal.close()">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Select Agent</label>
+          <select class="form-control form-select" id="assign-agent-select">
+            <option value="">Unassigned</option>
+            ${agents.map(a => `<option value="${a.id}" ${currentTicket?.assigned_to == a.id ? 'selected' : ''}>${escapeHtml(a.name)} (${a.active_tickets} active)</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button class="btn btn-primary" onclick="assignTicket()">Assign</button>
+      </div>
+    </div>
+  `);
+        }
+
+        async function assignTicket() {
+            const agentId = document.getElementById('assign-agent-select').value;
+            if (!agentId) { Toast.warning('Select an agent'); return; }
+            const res = await API.post('assign-ticket.php', { ticket_id: ticketId, agent_id: agentId });
+            if (res.success) {
+                Toast.success('Assigned to ' + res.data.agent_name);
+                document.getElementById('agent-name').textContent = res.data.agent_name;
+                Modal.close();
+            } else {
+                Toast.error(res.error);
+            }
+        }
+        // Init responsive sidebar
+        Sidebar.init();
+    </script>
+</body>
+
+</html>
