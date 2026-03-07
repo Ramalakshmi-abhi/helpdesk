@@ -697,7 +697,7 @@
         </div>
     </div>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2.0"></script>
     <script>
         // ─── State ───────────────────────────────────────────────────
         let currentChatId = null;
@@ -789,7 +789,7 @@
                 return;
             }
             list.innerHTML = myChatData.map(c => `
-    <div class="chat-list-item ${c.id == currentChatId ? 'active' : ''} ${c.status === 'waiting' ? 'waiting' : ''}" onclick="openChat(${c.id})">
+    <div class="chat-list-item ${c.id == currentChatId ? 'active' : ''} ${c.status === 'waiting' ? 'waiting' : ''}" onclick="openChat('${c.id}')">
       <div class="cli-avatar" style="background:${stringToColor(c.customer_name)}">${Auth.initials(c.customer_name)}</div>
       <div class="cli-info">
         <div class="cli-name">${escapeHtml(c.customer_name)} ${c.status === 'waiting' ? '<span class="waiting-badge">waiting</span>' : ''}</div>
@@ -821,8 +821,8 @@
         </div>
         <div class="queue-wait">⏳ ${timeAgo(c.created_at)}</div>
       </div>
-      <div style="font-size:.8rem;color:var(--gray-500);margin-bottom:10px">${c.msg_count} message(s) · <em>${escapeHtml(c.subject || 'Live Chat')}</em></div>
-      <button class="accept-btn" onclick="acceptChat(${c.id})">✅ Accept Chat</button>
+      <div style="font-size:.8rem;color:var(--gray-500);margin-bottom:10px">${c.message_count || 0} message(s) · <em>${escapeHtml(c.subject || 'Live Chat')}</em></div>
+      <button class="accept-btn" onclick="acceptChat('${c.id}')">✅ Accept Chat</button>
     </div>
   `).join('');
         }

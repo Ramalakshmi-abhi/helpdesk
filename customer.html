@@ -634,7 +634,7 @@
         </div>
     </div>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2.0"></script>
     <script src="js/widget.js"></script>
     <script>
         let custStatus = '';
@@ -777,7 +777,7 @@
             if (savedId) {
                 const chk = await API.get(`chat/messages.php?chat_id=${savedId}&since_id=0`);
                 if (chk.success && chk.data.chat.status !== 'ended') {
-                    ccChatId = parseInt(savedId); ccLastId = 0;
+                    ccChatId = savedId; ccLastId = 0;
                     showChatArea(chk.data.chat);
                     chk.data.messages.forEach(m => appendCCMsg(m));
                     clearInterval(ccPoll);
@@ -884,9 +884,9 @@
                 return;
             }
 
-            // Customer = LEFT,  Agent = RIGHT
+            // Customer = RIGHT (own messages), Agent = LEFT
             const isCustomer = m.sender_role === 'customer';
-            const rowClass = isCustomer ? 'customer' : 'agent';
+            const rowClass = isCustomer ? 'agent' : 'customer';
             const avStyle = isCustomer
                 ? 'background:linear-gradient(135deg,#4F46E5,#7C3AED)'
                 : 'background:linear-gradient(135deg,#059669,#10B981)';

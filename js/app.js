@@ -7,7 +7,7 @@
 // ── API Base ──────────────────────────────────────────────────
 const API = {
     // Automatically detect base URL to handle different ports/environments
-    base: window.location.pathname.includes('/desk/') ? 'api/' : '/desk/api/',
+    base: '/api/',
 
     async request(endpoint, options = {}) {
         const url = this.base + endpoint;
@@ -142,7 +142,7 @@ const Tickets = {
 
     renderTicketRow(t) {
         return `
-    <tr class="ticket-row" data-id="${t.id}" onclick="Tickets.openTicket(${t.id})">
+    <tr class="ticket-row" data-id="${t.id}" onclick="Tickets.openTicket('${t.id}')">
       <td><span class="ticket-number">${t.ticket_number}</span></td>
       <td>
         <div class="font-bold truncate" style="max-width:300px">${escapeHtml(t.subject)}</div>

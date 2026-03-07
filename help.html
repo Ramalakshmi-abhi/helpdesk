@@ -207,7 +207,7 @@
         © 2024 GenDesk Enterprise Support. All rights reserved.
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2.0"></script>
     <script src="js/widget.js"></script>
     <script>
         // ─── Help Center Logic ────────────────────────────────────────
@@ -234,7 +234,7 @@
             grid.innerHTML = `
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
                     ${arts.map(a => `
-                        <div class="card feat-card" style="background:#fff;border:1px solid var(--gray-200);cursor:pointer;transition:transform .2s" onclick="openKBArticle(${a.id})">
+                        <div class="card feat-card" style="background:#fff;border:1px solid var(--gray-200);cursor:pointer;transition:transform .2s" onclick="openKBArticle('${a.id}')">
                             <div style="padding:20px">
                                 <div style="font-size:.75rem;color:var(--primary);font-weight:600;margin-bottom:6px">
                                     ${escapeHtml(a.category)}
@@ -243,7 +243,7 @@
                                     ${escapeHtml(a.title)}
                                 </h3>
                                 <p style="font-size:.9rem;color:var(--gray-500);line-height:1.5;margin-bottom:0">
-                                    ${escapeHtml(a.content).substring(0, 100)}…
+                                    ${escapeHtml(a.content.replace(/<[^>]+>/g, '')).substring(0, 100)}…
                                 </p>
                             </div>
                         </div>
