@@ -16,4 +16,10 @@ const ticketSchema = new mongoose.Schema({
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }
 });
 
+// Indexes for common queries and sorting
+ticketSchema.index({ status: 1 });
+ticketSchema.index({ customer_id: 1, created_at: -1 });
+ticketSchema.index({ assigned_to: 1, status: 1 });
+ticketSchema.index({ priority: 1 });
+
 module.exports = mongoose.models.Ticket || mongoose.model('Ticket', ticketSchema);

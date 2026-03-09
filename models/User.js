@@ -14,4 +14,8 @@ const userSchema = new mongoose.Schema({
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }
 });
 
+// Indexes for common queries
+userSchema.index({ role: 1 });
+userSchema.index({ is_active: 1 });
+
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

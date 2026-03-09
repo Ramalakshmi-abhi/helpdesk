@@ -12,4 +12,8 @@ const productSchema = new mongoose.Schema({
     created_at: { type: Date, default: Date.now }
 });
 
+// Indexes for common queries
+productSchema.index({ region: 1 });
+productSchema.index({ customer_name: 1 });
+
 module.exports = mongoose.models.Product || mongoose.model('Product', productSchema);
