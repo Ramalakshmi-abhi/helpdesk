@@ -1,4 +1,4 @@
- const express = require('express');
+const express = require('express');
 const router = express.Router();
 
 const requireAuth = (req, res, next) => {
@@ -9,7 +9,7 @@ const requireAuth = (req, res, next) => {
 };
 
 // Get notifications (was get-notifications.php)
-router.get('/get-notifications.php', requireAuth, async (req, res) => {
+router.get('/get-notifications', requireAuth, async (req, res) => {
     try {
         // Just return empty array for now or we can implement the Notification schema
         res.json({

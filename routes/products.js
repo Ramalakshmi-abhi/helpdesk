@@ -5,22 +5,9 @@ const multer = require('multer');
 const csv = require('csv-parser');
 const fs = require('fs');
 
-const upload = multer({ dest: 'uploads/' });
+const upload = multer({ dest: '/tmp/' });
 
-// --- Product Schema ---
-const productSchema = new mongoose.Schema({
-    product_name: { type: String, required: true },
-    product_id: { type: String, required: true, unique: true },
-    customer_id: { type: String, required: true },
-    customer_name: { type: String, required: true },
-    customer_phone: { type: String },
-    region: { type: String, default: 'Default' },
-    valid_from: { type: Date, required: true },
-    valid_to: { type: Date, required: true },
-    created_at: { type: Date, default: Date.now }
-});
-
-const Product = mongoose.model('Product', productSchema);
+const Product = require('../models/Product');
 
 // --- Auth Middleware ---
 const requireAuth = (req, res, next) => {
@@ -38,7 +25,7 @@ const requireAdmin = (req, res, next) => {
 // --- Routes ---
 
 // Get Products
-router.get('/products.php', requireAuth, async (req, res) => {
+router.get('/products', requireAuth, async (req, res) => {
     try {
         const { search, region } = req.query;
         let filter = {};
@@ -69,7 +56,7 @@ router.get('/products.php', requireAuth, async (req, res) => {
 });
 
 // Import Products (POST /products.php/import)
-router.post('/products.php/import', requireAdmin, upload.single('file'), async (req, res) => {
+router.post('/products/import', requireAdmin, upload.single('file'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, error: 'No file uploaded' });
@@ -128,7 +115,7 @@ router.post('/products.php/import', requireAdmin, upload.single('file'), async (
 });
 
 // Delete Product
-router.delete('/products.php', requireAdmin, async (req, res) => {
+router.delete('/products', requireAdmin, async (req, res) => {
     try {
         const { id } = req.query;
         if (!id) return res.status(400).json({ success: false, error: 'Product ID required' });
@@ -142,7 +129,7 @@ router.delete('/products.php', requireAdmin, async (req, res) => {
 });
 
 // Edit Product
-router.put('/products.php', requireAdmin, async (req, res) => {
+router.put('/products', requireAdmin, async (req, res) => {
     try {
         const { id, product_name, product_id, customer_id, customer_name, customer_phone, region, valid_from, valid_to } = req.body;
 
@@ -174,7 +161,7 @@ router.put('/products.php', requireAdmin, async (req, res) => {
 });
 
 // Clear All Products
-router.post('/products.php/clear', requireAdmin, async (req, res) => {
+router.post('/products/clear', requireAdmin, async (req, res) => {
     try {
         await Product.deleteMany({});
         res.json({ success: true, message: 'All products cleared' });

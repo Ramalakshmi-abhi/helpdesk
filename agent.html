@@ -250,7 +250,7 @@
         }
 
         async function agLoadStats() {
-            const res = await API.get('get-tickets.php?limit=200');
+            const res = await API.get('get-tickets?limit=200');
             if (!res.success) return;
             const tickets = res.data.tickets;
             document.getElementById('ag-open').textContent = tickets.filter(t => t.status === 'open').length;

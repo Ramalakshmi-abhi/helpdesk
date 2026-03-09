@@ -658,7 +658,7 @@
                 const btn = e.target.querySelector('[type=submit]');
                 btn.disabled = true; btn.textContent = 'Submitting…';
 
-                const res = await API.post('create-ticket.php', {
+                const res = await API.post('create-ticket', {
                     subject: document.getElementById('c-subject').value,
                     description: document.getElementById('c-description').value,
                     priority: document.getElementById('c-priority').value,
@@ -673,7 +673,7 @@
                             const fd = new FormData();
                             fd.append('ticket_id', res.data.ticket_id);
                             fd.append('file', file);
-                            await API.upload('upload-file.php', fd);
+                            await API.upload('upload-file', fd);
                         }
                     }
                     Toast.success('Ticket ' + res.data.ticket_number + ' submitted!');
@@ -711,7 +711,7 @@
             const params = new URLSearchParams({ limit: 50 });
             if (custStatus) params.append('status', custStatus);
             if (search) params.append('search', search);
-            const res = await API.get('get-tickets.php?' + params);
+            const res = await API.get('get-tickets?' + params);
             if (!res.success) return;
             const { tickets } = res.data;
 
@@ -761,7 +761,7 @@
 
         // ── Init ─────────────────────────────────────────────────
         async function custInitChat() {
-            const res = await API.get('chat/ping.php');
+            const res = await API.get('chat/ping');
             const avail = res.success && res.data.available;
             const msg = document.getElementById('cc-avail-msg');
 
@@ -775,7 +775,7 @@
 
             const savedId = sessionStorage.getItem('cc_chat_id');
             if (savedId) {
-                const chk = await API.get(`chat/messages.php?chat_id=${savedId}&since_id=0`);
+                const chk = await API.get(`chat/messages?chat_id=${savedId}&since_id=0`);
                 if (chk.success && chk.data.chat.status !== 'ended') {
                     ccChatId = savedId; ccLastId = 0;
                     showChatArea(chk.data.chat);
@@ -792,12 +792,12 @@
             const subject = document.getElementById('cc-subject').value.trim() || 'Live Chat Support';
             const btn = document.getElementById('cc-start-btn');
             btn.disabled = true; btn.textContent = 'Connecting…';
-            const res = await API.post('chat/start.php', { subject });
+            const res = await API.post('chat/start', { subject });
             btn.disabled = false; btn.textContent = '💬 Start Live Chat';
             if (!res.success) { Toast.error(res.error || 'Failed to start chat'); return; }
             ccChatId = res.data.chat_id;
             sessionStorage.setItem('cc_chat_id', ccChatId);
-            const mRes = await API.get(`chat/messages.php?chat_id=${ccChatId}&since_id=0`);
+            const mRes = await API.get(`chat/messages?chat_id=${ccChatId}&since_id=0`);
             if (mRes.success) { showChatArea(mRes.data.chat); mRes.data.messages.forEach(m => appendCCMsg(m)); }
             clearInterval(ccPoll);
             ccPoll = setInterval(ccPollMessages, 2000);
@@ -825,9 +825,9 @@
                 inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ccSend(); } });
                 inp.addEventListener('input', () => {
                     ccAutoResize(inp);
-                    if (!ccTyping) { ccTyping = true; API.post('chat/typing.php', { chat_id: ccChatId, typing: true }); }
+                    if (!ccTyping) { ccTyping = true; API.post('chat/typing', { chat_id: ccChatId, typing: true }); }
                     clearTimeout(ccTypTimeout);
-                    ccTypTimeout = setTimeout(() => { ccTyping = false; API.post('chat/typing.php', { chat_id: ccChatId, typing: false }); }, 2000);
+                    ccTypTimeout = setTimeout(() => { ccTyping = false; API.post('chat/typing', { chat_id: ccChatId, typing: false }); }, 2000);
                 });
                 document.getElementById('cc-send-btn').addEventListener('click', ccSend);
             }
@@ -836,7 +836,7 @@
         // ── Poll ──────────────────────────────────────────────────
         async function ccPollMessages() {
             if (!ccChatId) return;
-            const res = await API.get(`chat/messages.php?chat_id=${ccChatId}&since_id=${ccLastId}`);
+            const res = await API.get(`chat/messages?chat_id=${ccChatId}&since_id=${ccLastId}`);
             if (!res.success) return;
             const { chat, messages } = res.data;
 
@@ -918,7 +918,7 @@
             const text = inp.value.trim();
             if (!text || !ccChatId) return;
             inp.value = ''; ccAutoResize(inp); ccTyping = false;
-            const res = await API.post('chat/send.php', { chat_id: ccChatId, message: text });
+            const res = await API.post('chat/send', { chat_id: ccChatId, message: text });
             if (res.success) await ccPollMessages();
             else Toast.error(res.error || 'Failed to send');
         }
@@ -936,7 +936,7 @@
         // ── End Chat ──────────────────────────────────────────────
         async function custEndChat() {
             if (!ccChatId || !confirm('End this chat?')) return;
-            const res = await API.post('chat/end.php', { chat_id: ccChatId });
+            const res = await API.post('chat/end', { chat_id: ccChatId });
             if (res.success) {
                 clearInterval(ccPoll); ccHideTyping();
                 document.getElementById('cc-chat-area').style.display = 'none';

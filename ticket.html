@@ -320,7 +320,7 @@
         }
 
         async function loadTicket() {
-            const res = await API.get(`get-ticket.php?id=${ticketId}`);
+            const res = await API.get(`get-ticket?id=${ticketId}`);
             document.getElementById('ticket-loading').style.display = 'none';
 
             if (!res.success) {
@@ -442,7 +442,7 @@
             typingEl.innerHTML = '<span></span><span></span><span></span> Sending…';
             thread.appendChild(typingEl);
 
-            const res = await API.post('send-message.php', {
+            const res = await API.post('send-message', {
                 ticket_id: ticketId,
                 message: msg,
                 is_internal: replyIsInternal ? 1 : 0,
@@ -459,7 +459,7 @@
                     const fd = new FormData();
                     fd.append('ticket_id', ticketId);
                     fd.append('file', fileInput.files[0]);
-                    await API.upload('upload-file.php', fd);
+                    await API.upload('upload-file', fd);
                     fileInput.value = '';
                     document.getElementById('attach-preview').textContent = '';
                 }
@@ -478,7 +478,7 @@
 
         async function changeStatus() {
             const status = document.getElementById('status-select').value;
-            const res = await API.post('change-status.php', { ticket_id: ticketId, status });
+            const res = await API.post('change-status', { ticket_id: ticketId, status });
             if (res.success) {
                 Toast.success('Status updated to ' + status);
                 document.getElementById('t-status-badge').innerHTML = Tickets.statusBadge(status);
@@ -491,7 +491,7 @@
 
         async function changePriority() {
             const priority = document.getElementById('priority-select').value;
-            const res = await API.post('change-status.php', { ticket_id: ticketId, priority });
+            const res = await API.post('change-status', { ticket_id: ticketId, priority });
             if (res.success) {
                 Toast.success('Priority updated to ' + priority);
                 document.getElementById('t-priority-badge').innerHTML = Tickets.priorityBadge(priority);
@@ -502,13 +502,13 @@
 
         async function closeMyTicket() {
             if (!confirm('Close this ticket?')) return;
-            const res = await API.post('change-status.php', { ticket_id: ticketId, status: 'closed' });
+            const res = await API.post('change-status', { ticket_id: ticketId, status: 'closed' });
             if (res.success) { Toast.success('Ticket closed.'); await loadTicket(); }
             else Toast.error(res.error);
         }
 
         async function showAssignModal() {
-            const agentsRes = await API.get('get-users.php?role=agent&limit=100');
+            const agentsRes = await API.get('get-users?role=agent&limit=100');
             if (!agentsRes.success) { Toast.error('Could not load agents'); return; }
             const agents = agentsRes.data.users;
 
@@ -520,7 +520,7 @@
           <label class="form-label">Select Agent</label>
           <select class="form-control form-select" id="assign-agent-select">
             <option value="">Unassigned</option>
-            ${agents.map(a => `<option value="${a.id}" ${currentTicket?.assigned_to == a.id ? 'selected' : ''}>${escapeHtml(a.name)} (${a.active_tickets} active)</option>`).join('')}
+            ${agents.map(a => `<option value="${a._id || a.id}" ${currentTicket?.assigned_to == (a._id || a.id) ? 'selected' : ''}>${escapeHtml(a.name)} (${a.active_tickets} active)</option>`).join('')}
           </select>
         </div>
       </div>
@@ -535,7 +535,7 @@
         async function assignTicket() {
             const agentId = document.getElementById('assign-agent-select').value;
             if (!agentId) { Toast.warning('Select an agent'); return; }
-            const res = await API.post('assign-ticket.php', { ticket_id: ticketId, agent_id: agentId });
+            const res = await API.post('assign-ticket', { ticket_id: ticketId, agent_id: agentId });
             if (res.success) {
                 Toast.success('Assigned to ' + res.data.agent_name);
                 document.getElementById('agent-name').textContent = res.data.agent_name;

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 // For simplicity, we can mock the KB or implement a schema. Let's return mocked data for now to get it running quickly.
 
-router.get('/knowledge-base.php', (req, res) => {
+router.get('/knowledge-base', (req, res) => {
     try {
         const { search, category, id } = req.query;
         let articles = [

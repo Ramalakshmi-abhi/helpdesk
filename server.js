@@ -16,10 +16,20 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Sanitize inputs for Vercel newline issues
+const mongoUri = (process.env.MONGO_URI || '').trim().replace(/[\r\n]/g, '');
+const sessionSecret = (process.env.SESSION_SECRET || 'secret').trim().replace(/[\r\n]/g, '');
+
+const MongoStore = require('connect-mongo');
+
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'secret',
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
+    store: MongoStore.MongoStore.create({
+        mongoUrl: mongoUri,
+        ttl: 24 * 60 * 60 // 1 day
+    }),
     cookie: {
         httpOnly: true,
         maxAge: 1000 * 60 * 60 * 24 // 24 hours
@@ -27,29 +37,42 @@ app.use(session({
 }));
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI).then(() => {
-    console.log('Connected to MongoDB Atlas');
+mongoose.connect(mongoUri).then(() => {
+    console.log('Successfully connected to MongoDB Atlas');
 }).catch(err => {
-    console.error('MongoDB connection error:', err);
+    console.error('------- MONGODB CONNECTION ERROR -------');
+    console.error(err);
+    console.error('MONGO_URI exists:', !!process.env.MONGO_URI);
 });
 
-// Import Routes
-app.use('/api', require('./routes/auth'));
-app.use('/api', require('./routes/tickets'));
-app.use('/api', require('./routes/chat'));
-app.use('/api', require('./routes/users'));
-app.use('/api', require('./routes/notifications'));
-app.use('/api', require('./routes/kb'));
-app.use('/api', require('./routes/analytics'));
-app.use('/api', require('./routes/products'));
+const apiRouter = express.Router();
+apiRouter.use(require('./routes/auth'));
+apiRouter.use(require('./routes/tickets'));
+apiRouter.use(require('./routes/chat'));
+apiRouter.use(require('./routes/users'));
+apiRouter.use(require('./routes/notifications'));
+apiRouter.use(require('./routes/kb'));
+apiRouter.use(require('./routes/analytics'));
+apiRouter.use(require('./routes/products'));
+
+// Force all API traffic through this router
+app.use('/api', apiRouter);
 
 // Base Route
 app.get('/api', (req, res) => {
     res.json({ success: true, message: 'GenDesk Node.js API Running' });
 });
 
-// Serve frontend static files AFTER API routes
-app.use(express.static(__dirname));
+// Diagnostic Ping
+app.get('/api/ping', (req, res) => {
+    res.json({ success: true, message: 'pong', time: new Date() });
+});
+
+// Fallback for API routes
+app.use((req, res) => {
+    console.log('[API FALLBACK] URL:', req.url);
+    res.status(404).json({ error: 'API route not found: ' + req.url });
+});
 
 if (process.env.NODE_ENV !== 'production') {
     app.listen(PORT, () => {

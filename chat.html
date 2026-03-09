@@ -740,7 +740,7 @@
 
         // ─── Agent Heartbeat ──────────────────────────────────────────
         async function pingOnline() {
-            await API.post('chat/ping.php', {});
+            await API.post('chat/ping', {});
             document.getElementById('status-dot').style.background = 'var(--success)';
             document.getElementById('status-text').textContent = 'You are Online';
         }
@@ -759,7 +759,7 @@
         let queueData = [];
 
         async function loadChatList() {
-            const res = await API.get('chat/sessions.php');
+            const res = await API.get('chat/sessions');
             if (res.success) {
                 myChatData = res.data.chats;
                 document.getElementById('active-count').textContent = myChatData.length;
@@ -768,7 +768,7 @@
         }
 
         async function loadQueue() {
-            const res = await API.get('chat/sessions.php?queue=1');
+            const res = await API.get('chat/sessions?queue=1');
             if (res.success) {
                 queueData = res.data.chats;
                 const badge = document.getElementById('queue-badge');
@@ -851,7 +851,7 @@
 
         async function pollMessages() {
             if (!currentChatId) return;
-            const res = await API.get(`chat/messages.php?chat_id=${currentChatId}&since_id=${lastMsgId}`);
+            const res = await API.get(`chat/messages?chat_id=${currentChatId}&since_id=${lastMsgId}`);
             if (!res.success) return;
 
             const { chat, messages } = res.data;
@@ -941,7 +941,7 @@
             autoResize(input);
             sendTyping(false);
 
-            const res = await API.post('chat/send.php', { chat_id: currentChatId, message: text });
+            const res = await API.post('chat/send', { chat_id: currentChatId, message: text });
             if (!res.success) Toast.error(res.error || 'Failed to send');
             else await pollMessages();
         }
@@ -950,12 +950,12 @@
         function sendTyping(typing) {
             if (!currentChatId || typing === isTyping) return;
             isTyping = typing;
-            API.post('chat/typing.php', { chat_id: currentChatId, typing });
+            API.post('chat/typing', { chat_id: currentChatId, typing });
         }
 
         // ─── Accept from Queue ────────────────────────────────────────
         async function acceptChat(chatId) {
-            const res = await API.post('chat/accept.php', { chat_id: chatId });
+            const res = await API.post('chat/accept', { chat_id: chatId });
             if (res.success) {
                 Toast.success('Chat accepted!');
                 await loadChatList();
@@ -971,7 +971,7 @@
             if (!currentChatId) return;
             // Show rating modal for agent
             showRatingModal(async (rating, comment) => {
-                const res = await API.post('chat/end.php', { chat_id: currentChatId, rating, rating_comment: comment });
+                const res = await API.post('chat/end', { chat_id: currentChatId, rating, rating_comment: comment });
                 if (res.success) {
                     Toast.success('Chat ended');
                     clearInterval(pollInterval);
@@ -986,7 +986,7 @@
         async function convertToTicket() {
             if (!currentChatId) return;
             if (!confirm('Convert this chat to a support ticket?')) return;
-            const res = await API.post('chat/end.php', { chat_id: currentChatId, convert_to_ticket: true });
+            const res = await API.post('chat/end', { chat_id: currentChatId, convert_to_ticket: true });
             if (res.success) {
                 Toast.success('Converted to ticket ' + res.data.ticket_number + '!');
                 clearInterval(pollInterval);

@@ -18,7 +18,7 @@ const requireAdmin = (req, res, next) => {
 };
 
 // Analytics Data (was analytics.php)
-router.get('/analytics.php', requireAuth, async (req, res) => {
+router.get('/analytics', requireAuth, async (req, res) => {
     try {
         const totalTickets = await Ticket.countDocuments();
         const openTickets = await Ticket.countDocuments({ status: 'open' });

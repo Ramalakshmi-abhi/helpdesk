@@ -10,4 +10,4 @@ const messageSchema = new mongoose.Schema({
     timestamps: { createdAt: 'created_at', updatedAt: false }
 });
 
-module.exports = mongoose.model('Message', messageSchema);
+module.exports = mongoose.models.Message || mongoose.model('Message', messageSchema);

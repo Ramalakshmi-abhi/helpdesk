@@ -497,7 +497,7 @@
                 e.preventDefault();
                 const btn = e.target.querySelector('[type=submit]');
                 btn.disabled = true; btn.textContent = 'Creating…';
-                const res = await API.post('create-ticket.php', {
+                const res = await API.post('create-ticket', {
                     customer_id: document.getElementById('ticket-customer-id').value,
                     subject: document.getElementById('ticket-subject').value,
                     description: document.getElementById('ticket-description').value,
@@ -534,7 +534,7 @@
 
         // Dashboard
         async function loadDashboard() {
-            const res = await API.get('analytics.php');
+            const res = await API.get('analytics');
             if (!res.success) { Toast.error('Failed to load analytics'); return; }
             const d = res.data;
 
@@ -618,7 +618,7 @@
             if (prio) params.append('priority', prio);
             if (search) params.append('search', search);
 
-            const res = await API.get('get-tickets.php?' + params);
+            const res = await API.get('get-tickets?' + params);
             if (!res.success) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>Failed to load tickets.</p></div></td></tr>`; return; }
 
             const { tickets, total, totalPages } = res.data;
@@ -659,11 +659,11 @@
         async function loadUsers(role) {
             const tbodyId = role === 'agent' ? 'agents-tbody' : 'customers-tbody';
             const tbody = document.getElementById(tbodyId);
-            const res = await API.get(`get-users.php?role=${role}&limit=100`);
+            const res = await API.get(`get-users?role=${role}&limit=100`);
             if (!res.success) return;
 
             tbody.innerHTML = res.data.users.map(u => `
-    <tr>
+    <tr data-id="${u._id || u.id}">
       <td>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="avatar" style="background:${stringToColor(u.name)}">${Auth.initials(u.name)}</div>
@@ -676,8 +676,8 @@
       <td class="text-xs text-gray">${new Date(u.created_at).toLocaleDateString()}</td>
       <td>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-sm btn-secondary" onclick="showEditUserModal('${u.id}','${role}')">✏️ Edit</button>
-          <button class="btn btn-sm btn-danger" onclick="deactivateUser('${u.id}','${role}')">🗑 Remove</button>
+          <button class="btn btn-sm btn-secondary" onclick="showEditUserModal('${u._id || u.id}','${role}')">✏️ Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deactivateUser('${u._id || u.id}','${role}')">🗑 Remove</button>
         </div>
       </td>
     </tr>
@@ -716,7 +716,7 @@
             const form = document.getElementById('create-user-form');
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form));
-            const res = await API.post('create-user.php', data);
+            const res = await API.post('create-user', data);
             if (res.success) {
                 Toast.success('User created!'); Modal.close();
                 loadUsers(data.role);
@@ -728,9 +728,9 @@
         // ── Edit User Modal ─────────────────────────────────────────────
         async function showEditUserModal(id, role) {
             // Fetch user data first
-            const res = await API.get(`get-users.php?role=${role}&limit=200`);
+            const res = await API.get(`get-users?role=${role}&limit=200`);
             if (!res.success) { Toast.error('Could not load user data'); return; }
-            const u = res.data.users.find(u => u.id == id);
+            const u = res.data.users.find(u => (u._id || u.id) == id);
             if (!u) { Toast.error('User not found'); return; }
 
             Modal.open(`
@@ -741,7 +741,7 @@
       </div>
       <div class="modal-body">
         <form id="edit-user-form">
-          <input type="hidden" name="id" value="${u.id}"/>
+          <input type="hidden" name="id" value="${u._id || u.id}"/>
           <input type="hidden" name="role" value="${role}"/>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div class="form-group">
@@ -784,7 +784,7 @@
             const data = Object.fromEntries(new FormData(form));
             // Remove blank password so backend doesn't clear it
             if (!data.password) delete data.password;
-            const res = await API.put('create-user.php', data);
+            const res = await API.put('create-user', data);
             if (res.success) {
                 Toast.success('User updated!');
                 Modal.close();
@@ -797,7 +797,7 @@
         // ── Remove / Deactivate User ───────────────────────────────────
         async function deactivateUser(id, role) {
             if (!confirm(`Deactivate this ${role}? They will be unable to log in.`)) return;
-            const res = await API.delete(`create-user.php?id=${id}`);
+            const res = await API.delete(`create-user?id=${id}`);
             if (res.success) {
                 Toast.success('User deactivated successfully.');
                 loadUsers(role);
@@ -812,7 +812,7 @@
             formData.append('file', input.files[0]);
 
             Toast.info('Importing customers...');
-            const res = await API.upload('import_customers.php', formData);
+            const res = await API.upload('import_customers', formData);
             if (res.success) {
                 Toast.success(res.message);
                 loadUsers('customer');
@@ -838,16 +838,16 @@
         // Customers for select
         async function loadCustomersForSelect() {
             const sel = document.getElementById('ticket-customer-id');
-            const res = await API.get('get-users.php?role=customer&limit=200');
+            const res = await API.get('get-users?role=customer&limit=200');
             if (!res.success) return;
             sel.innerHTML = '<option value="">Select customer…</option>' +
-                res.data.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${u.email})</option>`).join('');
+                res.data.users.map(u => `<option value="${u._id || u.id}">${escapeHtml(u.name)} (${u.email})</option>`).join('');
         }
 
         // Knowledge Base Admin
         async function loadKBAdmin() {
             const tbody = document.getElementById('kb-tbody');
-            const res = await API.get('knowledge-base.php?limit=50');
+            const res = await API.get('knowledge-base?limit=50');
             if (!res.success) return;
             tbody.innerHTML = res.data.articles.map(a => `
     <tr>
@@ -870,7 +870,7 @@
 
         async function deleteArticle(id) {
             if (!confirm('Delete this article?')) return;
-            const res = await API.delete(`knowledge-base.php?id=${id}`);
+            const res = await API.delete(`knowledge-base?id=${id}`);
             if (res.success) { Toast.success('Article deleted'); loadKBAdmin(); }
             else Toast.error(res.error);
         }
@@ -907,7 +907,7 @@
             const form = document.getElementById('kb-form');
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form));
-            const res = await API.post('knowledge-base.php', data);
+            const res = await API.post('knowledge-base', data);
             if (res.success) { Toast.success('Article created!'); Modal.close(); loadKBAdmin(); }
             else Toast.error(res.error);
         }
@@ -920,7 +920,7 @@
 
             tbody.innerHTML = '<tr><td colspan="6"><div class="loading-state"><div class="loading-spinner"></div></div></td></tr>';
 
-            const res = await API.get(`products.php?search=${encodeURIComponent(search)}&region=${encodeURIComponent(region)}`);
+            const res = await API.get(`products?search=${encodeURIComponent(search)}&region=${encodeURIComponent(region)}`);
             if (!res.success) {
                 tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>${escapeHtml(res.error || 'Failed to load products.')}</p></div></td></tr>`;
                 return;
@@ -968,7 +968,7 @@
             formData.append('file', file);
 
             Toast.info('Importing products...');
-            const res = await API.upload('products.php/import', formData);
+            const res = await API.upload('products/import', formData);
 
             if (res.success) {
                 Toast.success(res.message);
@@ -1064,7 +1064,7 @@
             btn.innerHTML = 'Saving...';
             btn.disabled = true;
 
-            const res = await API.put('products.php', data);
+            const res = await API.put('products', data);
 
             if (res.success) {
                 Toast.success('Product updated!');
@@ -1079,7 +1079,7 @@
 
         async function deleteProduct(id) {
             if (!confirm('Are you sure you want to delete this product?')) return;
-            const res = await API.delete(`products.php ? id = ${id} `);
+            const res = await API.delete(`products?id=${id}`);
             if (res.success) {
                 Toast.success(res.message);
                 loadProducts();
@@ -1090,7 +1090,7 @@
 
         async function clearAllProducts() {
             if (!confirm('CRITICAL: Are you sure you want to REMOVE ALL PRODUCTS from the database? This cannot be undone.')) return;
-            const res = await API.post('products.php/clear', {});
+            const res = await API.post('products/clear', {});
             if (res.success) {
                 Toast.success(res.message);
                 loadProducts();

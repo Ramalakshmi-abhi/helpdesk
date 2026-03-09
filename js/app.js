@@ -21,9 +21,19 @@ const API = {
         }
         try {
             const res = await fetch(url, { ...defaults, ...options });
-            const json = await res.json();
-            return json;
+            if (!res.ok) {
+                console.error(`API Error: ${res.status} ${res.statusText} on ${url}`);
+            }
+            const contentType = res.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return await res.json();
+            } else {
+                const text = await res.text();
+                console.error('Expected JSON but got:', text.substring(0, 100));
+                return { success: false, error: `API returned non-JSON response (${res.status})` };
+            }
         } catch (e) {
+            console.error('Fetch error:', e);
             return { success: false, error: 'Network error. Please try again.' };
         }
     },
@@ -72,7 +82,7 @@ const Auth = {
     user: null,
 
     async check() {
-        const res = await API.get('session.php');
+        const res = await API.get('session');
         if (res.success) {
             this.user = res.data;
             return true;
@@ -81,7 +91,7 @@ const Auth = {
     },
 
     async login(email, password) {
-        const res = await API.post('login.php', { email, password });
+        const res = await API.post('login', { email, password });
         if (res.success) {
             this.user = res.data;
             return { ok: true };
@@ -90,7 +100,7 @@ const Auth = {
     },
 
     async logout() {
-        await API.get('logout.php');
+        await API.get('logout');
         this.user = null;
         window.location.href = 'login.html';
     },
@@ -169,7 +179,7 @@ const Notifs = {
     data: [],
 
     async load() {
-        const res = await API.get('get-notifications.php?limit=15');
+        const res = await API.get('get-notifications?limit=15');
         if (res.success) {
             this.data = res.data.notifications;
             this.unread = res.data.unread;
@@ -205,7 +215,7 @@ const Notifs = {
     },
 
     async markAllRead() {
-        await API.get('get-notifications.php?mark_read=1');
+        await API.get('get-notifications?mark_read=1');
         this.unread = 0;
         this.data.forEach(n => n.is_read = 1);
         this.updateBadge();
@@ -485,7 +495,7 @@ function initRegisterPage() {
             Toast.error('Passwords do not match'); return;
         }
         btn.disabled = true; btn.textContent = 'Creating account…';
-        const res = await API.post('register.php', data);
+        const res = await API.post('register', data);
         if (res.success) {
             Toast.success('Account created! Redirecting…');
             setTimeout(() => window.location.href = 'customer.html', 800);
@@ -511,7 +521,7 @@ async function loadKBArticles(q = '', cat = '') {
     const params = new URLSearchParams({ limit: 12 });
     if (q) params.append('search', q);
     if (cat) params.append('category', cat);
-    const res = await API.get('knowledge-base.php?' + params);
+    const res = await API.get('knowledge-base?' + params);
     if (!res.success) { grid.innerHTML = '<div class="empty-state"><p>Failed to load articles.</p></div>'; return; }
 
     const { articles, categories } = res.data;
@@ -544,7 +554,7 @@ async function loadKBArticles(q = '', cat = '') {
 }
 
 async function openKBArticle(id) {
-    const res = await API.get(`knowledge-base.php?id=${id}`);
+    const res = await API.get(`knowledge-base?id=${id}`);
     if (!res.success) { Toast.error('Could not load article'); return; }
     const a = res.data.article;
     Modal.open(`

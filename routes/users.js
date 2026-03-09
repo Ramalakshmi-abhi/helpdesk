@@ -19,7 +19,7 @@ const requireAdmin = (req, res, next) => {
 };
 
 // Get users (was get-users.php)
-router.get('/get-users.php', requireAuth, async (req, res) => {
+router.get('/get-users', requireAuth, async (req, res) => {
     try {
         const { role, limit } = req.query;
         let filter = {};
@@ -67,7 +67,7 @@ router.get('/get-users.php', requireAuth, async (req, res) => {
 });
 
 // Create user (was create-user.php POST)
-router.post('/create-user.php', requireAdmin, async (req, res) => {
+router.post('/create-user', requireAdmin, async (req, res) => {
     try {
         const { name, email, password, role, department, phone } = req.body;
 
@@ -90,7 +90,7 @@ router.post('/create-user.php', requireAdmin, async (req, res) => {
 });
 
 // Update user (was create-user.php PUT)
-router.put('/create-user.php', requireAdmin, async (req, res) => {
+router.put('/create-user', requireAdmin, async (req, res) => {
     try {
         const { id, name, email, password, role, department, phone, is_active } = req.body;
 
@@ -120,7 +120,7 @@ router.put('/create-user.php', requireAdmin, async (req, res) => {
 });
 
 // Delete/Deactivate user (was create-user.php DELETE)
-router.delete('/create-user.php', requireAdmin, async (req, res) => {
+router.delete('/create-user', requireAdmin, async (req, res) => {
     try {
         const { id } = req.query;
         if (!id) return res.status(400).json({ success: false, error: 'User ID required' });

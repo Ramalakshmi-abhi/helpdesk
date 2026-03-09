@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
 // Register (was register.php)
-router.post('/register.php', async (req, res) => {
+router.post('/register', async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
@@ -35,9 +35,12 @@ router.post('/register.php', async (req, res) => {
 });
 
 // Login (was login.php)
-router.post('/login.php', async (req, res) => {
+router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ success: false, error: 'Email and password are required.' });
+        }
 
         const user = await User.findOne({ email });
         if (!user) {
@@ -58,6 +61,9 @@ router.post('/login.php', async (req, res) => {
         await user.save();
 
         // Setup session
+        if (!req.session) {
+            throw new Error('Session middleware not initialized');
+        }
         req.session.user_id = user._id;
         req.session.role = user.role;
         req.session.name = user.name;
@@ -74,13 +80,14 @@ router.post('/login.php', async (req, res) => {
             }
         });
     } catch (err) {
-        console.error(err);
+        console.error('------- LOGIN ERROR -------');
+        console.error(err.message);
         res.status(500).json({ success: false, error: 'Server error' });
     }
 });
 
 // Session Info (was session.php)
-router.get('/session.php', (req, res) => {
+router.get('/session', (req, res) => {
     if (req.session.user_id) {
         return res.json({
             success: true,
@@ -96,7 +103,7 @@ router.get('/session.php', (req, res) => {
 });
 
 // Logout (was logout.php)
-router.get('/logout.php', (req, res) => {
+router.get('/logout', (req, res) => {
     req.session.destroy();
     res.json({ success: true, message: 'Logged out successfully' });
 });

@@ -254,11 +254,11 @@
                 };
 
                 // Only create if session exists  
-                const sessionRes = await fetch('api/session.php', { credentials: 'include' });
+                const sessionRes = await fetch('api/session', { credentials: 'include' });
                 const session = await sessionRes.json();
 
                 if (session.success) {
-                    const res = await fetch('api/create-ticket.php', {
+                    const res = await fetch('api/create-ticket', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         credentials: 'include',

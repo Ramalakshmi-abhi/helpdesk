@@ -13,7 +13,7 @@ const requireAuth = (req, res, next) => {
 };
 
 // Create a new ticket (was create-ticket.php)
-router.post('/create-ticket.php', requireAuth, async (req, res) => {
+router.post('/create-ticket', requireAuth, async (req, res) => {
     try {
         const { subject, description, priority, category } = req.body;
 
@@ -41,7 +41,7 @@ router.post('/create-ticket.php', requireAuth, async (req, res) => {
 });
 
 // Get tickets based on user role (was get-tickets.php)
-router.get('/get-tickets.php', requireAuth, async (req, res) => {
+router.get('/get-tickets', requireAuth, async (req, res) => {
     try {
         let filter = {};
         if (req.session.role === 'customer') {
@@ -100,7 +100,7 @@ router.get('/get-tickets.php', requireAuth, async (req, res) => {
 });
 
 // Get a single ticket with messages (was get-ticket.php)
-router.get('/get-ticket.php', requireAuth, async (req, res) => {
+router.get('/get-ticket', requireAuth, async (req, res) => {
     try {
         const ticketId = req.query.id; // It was a query parameter in PHP
         if (!ticketId) return res.status(400).json({ success: false, error: 'Ticket ID required' });
@@ -160,7 +160,7 @@ router.get('/get-ticket.php', requireAuth, async (req, res) => {
 });
 
 // Change status (was change-status.php)
-router.post('/change-status.php', requireAuth, async (req, res) => {
+router.post('/change-status', requireAuth, async (req, res) => {
     try {
         if (req.session.role === 'customer') {
             return res.status(403).json({ success: false, error: 'Forbidden' });
@@ -189,7 +189,7 @@ router.post('/change-status.php', requireAuth, async (req, res) => {
 });
 
 // Assign ticket (was assign-ticket.php)
-router.post('/assign-ticket.php', requireAuth, async (req, res) => {
+router.post('/assign-ticket', requireAuth, async (req, res) => {
     try {
         if (req.session.role === 'customer') {
             return res.status(403).json({ success: false, error: 'Forbidden' });
@@ -213,7 +213,7 @@ router.post('/assign-ticket.php', requireAuth, async (req, res) => {
 });
 
 // Send message (was send-message.php)
-router.post('/send-message.php', requireAuth, async (req, res) => {
+router.post('/send-message', requireAuth, async (req, res) => {
     try {
         const { ticket_id, message, is_internal } = req.body;
 

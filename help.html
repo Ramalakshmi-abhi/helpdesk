@@ -216,8 +216,8 @@
             grid.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div><p>Searching…</p></div>';
 
             const endpoint = query
-                ? `knowledge-base.php?search=${encodeURIComponent(query)}`
-                : 'knowledge-base.php?limit=20';
+                ? `knowledge-base?search=${encodeURIComponent(query)}`
+                : 'knowledge-base?limit=20';
 
             const res = await API.get(endpoint);
             if (!res.success) {

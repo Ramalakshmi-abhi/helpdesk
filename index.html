@@ -227,7 +227,7 @@
 
     <script>
         // Auto-redirect if already logged in
-        fetch('api/session.php', { credentials: 'include' })
+        fetch('api/session', { credentials: 'include' })
             .then(r => r.json())
             .then(d => {
                 if (d.success) {

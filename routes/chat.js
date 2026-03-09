@@ -62,7 +62,7 @@ const requireAgent = (req, res, next) => {
 // --- Endpoints ---
 
 // Ping (GET = Check if agents online, POST = Agent heartbeat)
-router.get('/chat/ping.php', async (req, res) => {
+router.get('/chat/ping', async (req, res) => {
     try {
         // Find agents active in the last 2 minutes
         const activeThreshold = new Date(Date.now() - 2 * 60 * 1000);
@@ -84,7 +84,7 @@ router.get('/chat/ping.php', async (req, res) => {
     }
 });
 
-router.post('/chat/ping.php', requireAuth, async (req, res) => {
+router.post('/chat/ping', requireAuth, async (req, res) => {
     try {
         if (req.session.role === 'agent' || req.session.role === 'admin') {
             await User.findByIdAndUpdate(req.session.user_id, { last_login: new Date() });
@@ -96,7 +96,7 @@ router.post('/chat/ping.php', requireAuth, async (req, res) => {
 });
 
 // Start Chat
-router.post('/chat/start.php', async (req, res) => {
+router.post('/chat/start', async (req, res) => {
     try {
         const { subject, name, email } = req.body;
 
@@ -133,7 +133,7 @@ router.post('/chat/start.php', async (req, res) => {
 });
 
 // Get Sessions (Agents only)
-router.get('/chat/sessions.php', requireAgent, async (req, res) => {
+router.get('/chat/sessions', requireAgent, async (req, res) => {
     try {
         const { queue } = req.query;
         let filter = {};
@@ -168,7 +168,7 @@ router.get('/chat/sessions.php', requireAgent, async (req, res) => {
 });
 
 // Accept Chat
-router.post('/chat/accept.php', requireAgent, async (req, res) => {
+router.post('/chat/accept', requireAgent, async (req, res) => {
     try {
         const { chat_id } = req.body;
         const session = await ChatSession.findById(chat_id);
@@ -197,7 +197,7 @@ router.post('/chat/accept.php', requireAgent, async (req, res) => {
 });
 
 // Get Messages
-router.get('/chat/messages.php', async (req, res) => {
+router.get('/chat/messages', async (req, res) => {
     try {
         const { chat_id, since_id } = req.query;
         const session = await ChatSession.findById(chat_id);
@@ -242,7 +242,7 @@ router.get('/chat/messages.php', async (req, res) => {
 });
 
 // Send Message
-router.post('/chat/send.php', async (req, res) => {
+router.post('/chat/send', async (req, res) => {
     try {
         const { chat_id, message } = req.body;
         const session = await ChatSession.findById(chat_id);
@@ -283,7 +283,7 @@ router.post('/chat/send.php', async (req, res) => {
 });
 
 // Typing Indicator
-router.post('/chat/typing.php', async (req, res) => {
+router.post('/chat/typing', async (req, res) => {
     try {
         const { chat_id, typing } = req.body;
         const session = await ChatSession.findById(chat_id);
@@ -304,7 +304,7 @@ router.post('/chat/typing.php', async (req, res) => {
 });
 
 // End Chat
-router.post('/chat/end.php', async (req, res) => {
+router.post('/chat/end', async (req, res) => {
     try {
         const { chat_id, rating, rating_comment, convert_to_ticket } = req.body;
         const session = await ChatSession.findById(chat_id);
